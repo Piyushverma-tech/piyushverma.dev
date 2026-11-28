@@ -16,16 +16,12 @@ export type Particles = {
   depth: Float32Array;
   /** transient brightness from a passing ripple */
   flash: Float32Array;
-  /** brightness while part of a cluster */
+  /** brightness (and size) while part of a cluster */
   boost: Float32Array;
   /** 0..1: "charge" pulse intensity, decays exponentially */
   pulse: Float32Array;
   /** simulation time of this particle's next pulse */
   pulseAt: Float32Array;
-  /** 0..1: how far the particle has moved from its own colour to its cluster's hue */
-  tint: Float32Array;
-  /** CLUSTER_HUES index of the cluster that last captured it */
-  hue: Uint8Array;
   /** 0..1: how much of its independent motion a particle has regained after release */
   free: Float32Array;
   color: Uint8Array;
@@ -60,8 +56,6 @@ export function createParticles(
     boost: new Float32Array(count),
     pulse: new Float32Array(count),
     pulseAt: new Float32Array(count),
-    tint: new Float32Array(count),
-    hue: new Uint8Array(count),
     free: new Float32Array(count).fill(1),
     color: new Uint8Array(count),
     shape: new Uint8Array(count),

@@ -17,21 +17,9 @@ export const COLOR = {
   link: "#66D3EB",
   /** brief "charge" highlight drawn over a pulsing particle */
   pulse: "#9BE7F7",
+  /** a structure's travelling beads: lighter than anything at rest, still the same cyan */
+  charge: "#E4F8FD",
 } as const;
-
-/**
- * Each click's structure takes one of these, then dissolves back to the particles'
- * own grey/cyan. Muted, similar lightness, spread around the wheel so neighbouring
- * clicks never look alike. Order is irrelevant: hues are dealt from a shuffled bag.
- */
-export const CLUSTER_HUES = [
-  "#E8A94B", // amber
-  "#A08CF5", // violet
-  "#E8789A", // rose
-  "#5FD3A1", // mint
-  "#6F9BFF", // blue
-  "#C3D95C", // lime
-] as const;
 
 /** Resting alpha range. Shared by the layout, the server poster and the tests. */
 export const ALPHA = { min: 0.2, span: 0.3 } as const;
@@ -92,29 +80,39 @@ export const FIELD = {
   // Short-lived attractive impulse on click
   pull: { radius: 80, duration: 0.25, strength: 900 },
 
-  // The temporary structure
+  // The temporary structure: a generated graph (see pattern.ts) that the nearest idle
+  // particles settle into, turning slowly, then dissolve out of
   cluster: {
-    captureRadius: 360,
+    captureRadius: 300,
     minMembers: 5,
     converge: 0.6,
     hold: 1.6,
     fade: 0.4,
-    spacing: 86,
-    spring: 4,
-    damping: 7,
-    repel: 1400,
-    edgeAlpha: 0.45,
-    maxEdgeLen: 84,
-    nodeBoost: 0.35,
+    follow: 30, // spring towards the node (critically damped with `damping`)
+    damping: 11,
+    edgeAlpha: 0.75, // peak; ambient links reach 0.16-0.4
+    nodeBoost: 0.5, // extra brightness; also drives the bright overlay and size growth
+    overlayHold: 0.85, // bright overlay strength on charged nodes (1 = a full pulse)
+    nodeGrow: 0.7, // extra size at full boost (x0.5 of this at the quietest node)
     releaseKick: 40,
+    spin: { min: 0.16, span: 0.14 }, // rad/s, random sign: ~9-17 deg/s
+    // the build sweeps out from the middle: members start up to this much later, edges
+    // draw on from edgeIn (+ edgeStagger at the rim) and fade out from the rim first
+    buildStagger: 0.2,
+    edgeIn: 0.55,
+    edgeStagger: 0.3,
+    fadeStagger: 0.15,
+    // a pulse runs out from the centre once the structure has formed
+    waveStart: 0.7,
+    waveSpan: 0.55,
+    // small beads travel along the edges
+    bead: { speed: 70, size: 1.3, alpha: 0.9 },
   },
   maxClusters: 2,
 
   // Time constants
   flashDecay: 0.35,
-  tintAttack: 0.18, // seconds: how fast a captured particle takes the cluster hue
-  tintDecay: 0.3, // seconds: how fast a released particle returns to its own colour
-  boostDecay: 0.4,
+  boostDecay: 0.32,
   freeRamp: 1.0,
 
   // Adaptive quality: average step+draw time over `window` frames
@@ -129,7 +127,8 @@ export type ModeConfig = {
   idleFps: number;
   halo: boolean;
   clusterMax: number;
-  neighbours: number; // cluster edges per node
+  /** typical px between neighbouring nodes in a structure */
+  spacing: number;
   linkEvery: number; // recompute neighbour lists every Nth frame
   linkMax: number; // max ambient links per particle
 };
@@ -143,7 +142,7 @@ export const MODES: Record<LiveMode, ModeConfig> = {
     idleFps: 30,
     halo: true,
     clusterMax: 56,
-    neighbours: 3,
+    spacing: 27,
     linkEvery: 1,
     linkMax: 2,
   },
@@ -155,7 +154,7 @@ export const MODES: Record<LiveMode, ModeConfig> = {
     idleFps: 30,
     halo: false,
     clusterMax: 16,
-    neighbours: 2,
+    spacing: 34,
     linkEvery: 3,
     linkMax: 1,
   },

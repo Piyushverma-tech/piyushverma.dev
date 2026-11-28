@@ -14,20 +14,37 @@ describe("generateLayout", () => {
     }
   });
 
-  it("keeps values in range and weights density to the right", () => {
+  it("keeps values in range", () => {
     const L = generateLayout(2000, FIELD_SEED);
     let cyan = 0;
-    let right = 0;
     for (let i = 0; i < L.count; i++) {
       expect(L.nx[i]).toBeGreaterThanOrEqual(0);
       expect(L.nx[i]).toBeLessThanOrEqual(1);
+      expect(L.ny[i]).toBeGreaterThanOrEqual(0);
+      expect(L.ny[i]).toBeLessThanOrEqual(1);
       expect(L.alpha[i]).toBeGreaterThanOrEqual(ALPHA.min);
       expect(L.alpha[i]).toBeLessThanOrEqual(ALPHA.min + ALPHA.span);
       cyan += L.color[i];
-      if (L.nx[i] > 0.5) right++;
     }
     expect(cyan / L.count).toBeGreaterThan(0.25);
     expect(cyan / L.count).toBeLessThan(0.35);
-    expect(right / L.count).toBeGreaterThan(0.6);
+  });
+
+  it("spreads evenly: no side of the screen is denser than another", () => {
+    for (const n of [120, 280, 460]) {
+      const L = generateLayout(n, FIELD_SEED);
+      const cols = new Array(5).fill(0);
+      let left = 0;
+      for (let i = 0; i < n; i++) {
+        cols[Math.min(4, Math.floor(L.nx[i] * 5))]++;
+        if (L.nx[i] < 0.5) left++;
+      }
+      expect(left / n).toBeGreaterThan(0.45);
+      expect(left / n).toBeLessThan(0.55);
+      for (const c of cols) {
+        expect(c / n).toBeGreaterThan(0.16);
+        expect(c / n).toBeLessThan(0.24);
+      }
+    }
   });
 });

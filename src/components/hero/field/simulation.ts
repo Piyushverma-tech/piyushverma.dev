@@ -1,6 +1,5 @@
 import { createNoise3D, type NoiseFunction3D } from "simplex-noise";
 import {
-  CLUSTER_HUES,
   FIELD,
   FIELD_SEED,
   MODES,
@@ -17,12 +16,13 @@ import {
   type Cluster,
 } from "./cluster";
 import { SpatialGrid, nearestNeighbours } from "./grid";
+import { PATTERNS, type PatternKind } from "./pattern";
 import { generateLayout } from "./layout";
 import { createParticles, type Particles } from "./particles";
 import { mulberry32, smoothstep } from "./rng";
 
 export type Rect = { x: number; y: number; w: number; h: number };
-export type Ripple = { x: number; y: number; t0: number; hue: number };
+export type Ripple = { x: number; y: number; t0: number };
 export type Pointer = {
   x: number;
   y: number;
@@ -67,11 +67,11 @@ export class FieldSimulation {
 
   private noise: NoiseFunction3D = createNoise3D(mulberry32(FIELD_SEED ^ 0x9e37));
   private rng = mulberry32(FIELD_SEED + 7);
-  // Separate streams, so adding pulses or colours never changes the other behaviours.
+  // Separate streams, so adding pulses or patterns never changes the other behaviours.
   private pulseRng = mulberry32(FIELD_SEED + 101);
-  private hueRng = mulberry32(FIELD_SEED + 211);
-  private hueBag: number[] = [];
-  private lastHue = -1;
+  private patternRng = mulberry32(FIELD_SEED + 211);
+  private kindBag: PatternKind[] = [];
+  private lastKind: PatternKind | null = null;
 
   constructor(mode: LiveMode, w: number, h: number) {
     this.mode = mode;
@@ -118,11 +118,10 @@ export class FieldSimulation {
     this.pointer.inside = false;
   }
 
-  /** Ripple, short attractive impulse, then a connected cluster that dissolves again. */
+  /** Ripple, short attractive impulse, then a freshly generated structure that dissolves again. */
   click(x: number, y: number) {
     this.lastEvent = this.time;
-    const hue = this.nextHue();
-    this.ripples.push({ x, y, t0: this.time, hue });
+    this.ripples.push({ x, y, t0: this.time });
     if (this.ripples.length > RI.max) this.ripples.shift();
 
     let live = 0;
@@ -134,6 +133,7 @@ export class FieldSimulation {
         oldest.t0 = Math.min(oldest.t0, this.time - RELEASE_AT);
       }
     }
+    const kind = this.nextKind();
     const c = captureCluster(
       this.p,
       this.n,
@@ -141,29 +141,32 @@ export class FieldSimulation {
       y,
       this.time,
       this.cfg.clusterMax,
-      this.cfg.neighbours,
-      hue,
+      this.cfg.spacing,
+      kind,
+      this.patternRng,
     );
     if (c) this.clusters.push(c);
+    else this.kindBag.push(kind); // nothing was built, so the kind has not been used up
   }
 
   /**
-   * Hues are dealt from a shuffled bag, so every colour shows up before any repeats and
-   * two clicks in a row never match (a random pick would repeat about one time in six).
+   * Kinds are dealt from a shuffled bag: every kind shows up before any repeats and two
+   * clicks in a row never match (a random pick would repeat one time in seven). Counts,
+   * proportions and orientation are random on top, so a kind never repeats itself either.
    */
-  private nextHue(): number {
-    if (this.hueBag.length === 0) {
-      const bag = CLUSTER_HUES.map((_, i) => i);
+  private nextKind(): PatternKind {
+    if (this.kindBag.length === 0) {
+      const bag = [...PATTERNS];
       for (let i = bag.length - 1; i > 0; i--) {
-        const j = Math.floor(this.hueRng() * (i + 1));
+        const j = Math.floor(this.patternRng() * (i + 1));
         [bag[i], bag[j]] = [bag[j], bag[i]];
       }
       // the next card dealt is bag[last]; keep it different from the previous click
-      if (bag[bag.length - 1] === this.lastHue) bag.unshift(bag.pop()!);
-      this.hueBag = bag;
+      if (bag[bag.length - 1] === this.lastKind) bag.unshift(bag.pop()!);
+      this.kindBag = bag;
     }
-    this.lastHue = this.hueBag.pop()!;
-    return this.lastHue;
+    this.lastKind = this.kindBag.pop()!;
+    return this.lastKind;
   }
 
   /** A particle flashes; sometimes the pulse hops to a linked neighbour. */
@@ -217,13 +220,7 @@ export class FieldSimulation {
     if (this.clusters.length || this.ripples.length) return false;
     const p = this.p;
     for (let i = 0; i < this.n; i++) {
-      if (
-        p.state[i] !== 0 ||
-        p.free[i] < 1 ||
-        p.flash[i] > 0.02 ||
-        p.boost[i] > 0.02 ||
-        p.tint[i] > 0.03
-      )
+      if (p.state[i] !== 0 || p.free[i] < 1 || p.flash[i] > 0.02 || p.boost[i] > 0.02)
         return false;
     }
     return true;
@@ -253,7 +250,6 @@ export class FieldSimulation {
     const flashK = Math.exp(-dt / FIELD.flashDecay);
     const boostK = Math.exp(-dt / FIELD.boostDecay);
     const pulseK = Math.exp(-dt / PL.decay);
-    const tintK = Math.exp(-dt / FIELD.tintDecay);
     const nR = this.ripples.length;
     const nC = this.clusters.length;
 
@@ -264,7 +260,6 @@ export class FieldSimulation {
       if (t >= p.pulseAt[i]) this.firePulse(i, t);
       if (p.state[i] === 1) continue;
       p.boost[i] *= boostK;
-      p.tint[i] *= tintK;
       if (p.free[i] < 1) p.free[i] = Math.min(1, p.free[i] + dt / FIELD.freeRamp);
 
       const x = p.x[i];

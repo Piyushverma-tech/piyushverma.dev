@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CLUSTER_HUES, FIELD } from "./config";
+import { FIELD } from "./config";
+import { PATTERNS } from "./pattern";
 import { FieldSimulation, TIMELINE } from "./simulation";
 
 const DT = 1 / 60;
@@ -9,24 +10,6 @@ const H = 800;
 function run(sim: FieldSimulation, seconds: number) {
   const steps = Math.round(seconds / DT);
   for (let i = 0; i < steps; i++) sim.step(DT);
-}
-
-function nearestStats(sim: FieldSimulation, ids: Int32Array) {
-  const p = sim.p;
-  const d: number[] = [];
-  for (let a = 0; a < ids.length; a++) {
-    let best = Infinity;
-    for (let b = 0; b < ids.length; b++) {
-      if (a === b) continue;
-      const i = ids[a];
-      const j = ids[b];
-      best = Math.min(best, Math.hypot(p.x[i] - p.x[j], p.y[i] - p.y[j]));
-    }
-    d.push(best);
-  }
-  const mean = d.reduce((s, v) => s + v, 0) / d.length;
-  const sd = Math.sqrt(d.reduce((s, v) => s + (v - mean) ** 2, 0) / d.length);
-  return { mean, cv: sd / mean };
 }
 
 describe("ambient", () => {
@@ -85,27 +68,26 @@ describe("cursor halo", () => {
 });
 
 describe("click: ripple, cluster, dissolve", () => {
-  it("forms an evenly spaced connected cluster, then returns to rest", () => {
+  it("settles members onto their nodes, then returns to rest", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 2);
     sim.click(1000, 400);
     expect(sim.clusters.length).toBe(1);
-    const members = sim.clusters[0].members;
-    expect(members.length).toBeGreaterThanOrEqual(12);
+    const c = sim.clusters[0];
+    expect(c.members.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(c.members).size).toBe(c.members.length);
 
     run(sim, 1.4);
-    const stats = nearestStats(sim, members);
-    console.log(
-      "members:",
-      members.length,
-      "mean NN:",
-      stats.mean.toFixed(1),
-      "CV:",
-      stats.cv.toFixed(2),
-    );
-    expect(stats.mean).toBeGreaterThan(18);
-    expect(stats.mean).toBeLessThan(40);
-    expect(stats.cv).toBeLessThan(0.4);
+    // every member is within a few px of its (rotated) node
+    const th = c.omega * (sim.time - c.t0);
+    let worst = 0;
+    for (let a = 0; a < c.members.length; a++) {
+      const i = c.members[a];
+      const tx = c.cx + Math.cos(th) * c.lx[a] - Math.sin(th) * c.ly[a];
+      const ty = c.cy + Math.sin(th) * c.lx[a] + Math.cos(th) * c.ly[a];
+      worst = Math.max(worst, Math.hypot(sim.p.x[i] - tx, sim.p.y[i] - ty));
+    }
+    expect(worst).toBeLessThan(6);
 
     // never "stuck": must be fully at rest within 3.5s of the click
     let restAt = -1;
@@ -172,53 +154,82 @@ describe("charge pulses", () => {
   });
 });
 
-describe("cluster colour", () => {
-  const clickAndGetHue = (sim: FieldSimulation, x: number, y: number) => {
+describe("cluster patterns", () => {
+  const clickKind = (sim: FieldSimulation, x: number, y: number) => {
     sim.click(x, y);
-    return sim.clusters[sim.clusters.length - 1].hue;
+    return sim.clusters[sim.clusters.length - 1];
   };
 
-  it("never repeats back to back, and deals every hue before any repeats", () => {
+  it("deals a different kind every click, and every kind before any repeats", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 3);
-    const hues: number[] = [];
-    for (let k = 0; k < CLUSTER_HUES.length * 3; k++) {
-      hues.push(clickAndGetHue(sim, 700, 400));
+    const kinds: string[] = [];
+    for (let k = 0; k < PATTERNS.length * 3; k++) {
+      kinds.push(clickKind(sim, 700, 400).kind);
       run(sim, 4);
     }
-    for (let k = 1; k < hues.length; k++) expect(hues[k]).not.toBe(hues[k - 1]);
+    for (let k = 1; k < kinds.length; k++) expect(kinds[k]).not.toBe(kinds[k - 1]);
     for (let b = 0; b < 3; b++) {
-      const bag = hues.slice(b * CLUSTER_HUES.length, (b + 1) * CLUSTER_HUES.length);
-      expect(new Set(bag).size).toBe(CLUSTER_HUES.length);
+      const bag = kinds.slice(b * PATTERNS.length, (b + 1) * PATTERNS.length);
+      expect(new Set(bag).size).toBe(PATTERNS.length);
     }
   });
 
-  it("turns members to the hue while held, then returns every particle to its own colour", () => {
+  it("builds a different structure on every click, even in the same place", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 3);
-    sim.click(700, 400);
-    const c = sim.clusters[0];
-    run(sim, TIMELINE.release - 0.2);
-    let tinted = 0;
-    for (let a = 0; a < c.members.length; a++) {
-      const i = c.members[a];
-      expect(sim.p.hue[i]).toBe(c.hue);
-      if (sim.p.tint[i] > 0.9) tinted++;
+    const seen = new Set<string>();
+    for (let k = 0; k < 12; k++) {
+      const c = clickKind(sim, 700, 400);
+      const sig = [c.kind, c.members.length, c.edgeCount, c.lx[0].toFixed(1)].join("|");
+      expect(seen.has(sig)).toBe(false);
+      seen.add(sig);
+      run(sim, 4);
     }
-    expect(tinted).toBeGreaterThan(c.members.length * 0.9);
+  });
+
+  it("turns slowly about the click point while it is held", () => {
+    const sim = new FieldSimulation("full", W, H);
+    run(sim, 3);
+    const c = clickKind(sim, 700, 400);
+    expect(Math.abs(c.omega)).toBeGreaterThan(0.1);
+    expect(Math.abs(c.omega)).toBeLessThan(0.4);
+    // the outermost member
+    let far = 0;
+    for (let a = 1; a < c.members.length; a++)
+      if (Math.hypot(c.lx[a], c.ly[a]) > Math.hypot(c.lx[far], c.ly[far])) far = a;
+    const i = c.members[far];
+    const angle = () => Math.atan2(sim.p.y[i] - c.cy, sim.p.x[i] - c.cx);
+    run(sim, 1.2);
+    const a0 = angle();
+    run(sim, 0.5);
+    let d = angle() - a0;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    expect(d / 0.5).toBeCloseTo(c.omega, 1);
+  });
+
+  it("looks charged while held and is back to ambient brightness afterwards", () => {
+    const sim = new FieldSimulation("full", W, H);
+    run(sim, 3);
+    const c = clickKind(sim, 700, 400);
+    run(sim, TIMELINE.release - 0.2);
+    let lit = 0;
+    for (let a = 0; a < c.members.length; a++)
+      if (sim.p.boost[c.members[a]] > FIELD.cluster.nodeBoost * 0.45) lit++;
+    expect(lit).toBeGreaterThan(c.members.length * 0.9);
 
     run(sim, 3.5);
-    for (let i = 0; i < sim.n; i++) expect(sim.p.tint[i]).toBeLessThan(0.03);
+    for (let i = 0; i < sim.n; i++) expect(sim.p.boost[i]).toBeLessThan(0.03);
     expect(sim.isAtRest()).toBe(true);
   });
 
-  it("only particles in a structure are tinted", () => {
+  it("only particles in a structure are charged", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 3);
     sim.click(700, 400);
     run(sim, 1.5);
-    let tinted = 0;
-    for (let i = 0; i < sim.n; i++) if (sim.p.tint[i] > 0.05) tinted++;
-    expect(tinted).toBe(sim.clusters[0].members.length);
+    let lit = 0;
+    for (let i = 0; i < sim.n; i++) if (sim.p.boost[i] > 0.05) lit++;
+    expect(lit).toBe(sim.clusters[0].members.length);
   });
 });
