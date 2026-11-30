@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "./config";
-import { PATTERNS } from "./pattern";
-import { FieldSimulation, TIMELINE } from "./simulation";
+import { edgeFade, type Cluster } from "./cluster";
+import { FieldSimulation } from "./simulation";
 
 const DT = 1 / 60;
 const W = 1440;
@@ -67,45 +67,333 @@ describe("cursor halo", () => {
   });
 });
 
-describe("click: ripple, cluster, dissolve", () => {
-  it("settles members onto their nodes, then returns to rest", () => {
+/** Every node of the cluster can be reached from node 0 along its links. */
+function connected(c: Cluster) {
+  const nn = c.nodes.length;
+  const seen = new Uint8Array(nn);
+  const stack = [0];
+  seen[0] = 1;
+  while (stack.length) {
+    const u = stack.pop()!;
+    for (let e = 0; e < c.edgeCount; e++) {
+      const a = c.edges[e * 2];
+      const b = c.edges[e * 2 + 1];
+      const v = a === u ? b : b === u ? a : -1;
+      if (v >= 0 && !seen[v]) {
+        seen[v] = 1;
+        stack.push(v);
+      }
+    }
+  }
+  return seen.every((v) => v === 1);
+}
+
+function minMemberGap(sim: FieldSimulation, c: Cluster) {
+  let min = Infinity;
+  for (let a = 0; a < c.memberCount; a++)
+    for (let b = a + 1; b < c.memberCount; b++) {
+      const i = c.members[a];
+      const j = c.members[b];
+      min = Math.min(min, Math.hypot(sim.p.x[i] - sim.p.x[j], sim.p.y[i] - sim.p.y[j]));
+    }
+  return min;
+}
+
+describe("click: connected cluster", () => {
+  it("gathers one connected network that includes the outer ring and the web around it", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 2);
-    sim.click(1000, 400);
-    expect(sim.clusters.length).toBe(1);
-    const c = sim.clusters[0];
-    expect(c.members.length).toBeGreaterThanOrEqual(30);
-    expect(new Set(c.members).size).toBe(c.members.length);
+    const c = sim.click(1000, 400)!;
+    expect(c).not.toBeNull();
+    expect(c.memberCount).toBeGreaterThanOrEqual(30);
+    expect(new Set(c.members).size).toBe(c.memberCount);
+    expect(connected(c)).toBe(true);
+    // bridges: free particles around the cluster hang off its outer members
+    const feeders = c.nodes.length - c.memberCount;
+    expect(feeders).toBeGreaterThan(3);
+    for (let k = c.memberCount; k < c.nodes.length; k++)
+      expect(sim.p.state[c.nodes[k]]).toBe(0);
+  });
 
-    run(sim, 1.4);
-    // every member is within a few px of its (rotated) node
-    const th = c.omega * (sim.time - c.t0);
-    let worst = 0;
-    for (let a = 0; a < c.members.length; a++) {
-      const i = c.members[a];
-      const tx = c.cx + Math.cos(th) * c.lx[a] - Math.sin(th) * c.ly[a];
-      const ty = c.cy + Math.sin(th) * c.lx[a] + Math.cos(th) * c.ly[a];
-      worst = Math.max(worst, Math.hypot(sim.p.x[i] - tx, sim.p.y[i] - ty));
-    }
-    expect(worst).toBeLessThan(6);
-
-    // never "stuck": must be fully at rest within 3.5s of the click
-    let restAt = -1;
-    for (let t = 1.4; t <= 5; t += DT) {
+  it("pulls members in without overlap, at any moment of the pull", () => {
+    const sim = new FieldSimulation("full", W, H);
+    run(sim, 2);
+    const c = sim.click(1000, 400, true)!;
+    const startGap = minMemberGap(sim, c);
+    let worst = Infinity;
+    for (let s = 0; s < 60 * 2.5; s++) {
       sim.step(DT);
-      if (restAt < 0 && t > TIMELINE.release && sim.isAtRest()) restAt = t;
+      if (s > 20) worst = Math.min(worst, minMemberGap(sim, c));
     }
-    console.log("at rest after click:", restAt.toFixed(2), "s");
+    console.log("start gap", startGap.toFixed(1), "worst gap while pulling", worst.toFixed(1));
+    expect(worst).toBeGreaterThan(FIELD.cluster.minGap - 2.5);
+    // and the cluster really is tighter than what it was gathered from
+    let far = 0;
+    for (let a = 0; a < c.memberCount; a++)
+      far = Math.max(far, Math.hypot(sim.p.x[c.members[a]] - 1000, sim.p.y[c.members[a]] - 400));
+    expect(far).toBeLessThan(c.outer * 0.95);
+  });
+
+  it("does not push the particles around it away, and nothing floats under the cluster", () => {
+    const ctrl = new FieldSimulation("full", W, H);
+    const sim = new FieldSimulation("full", W, H);
+    run(ctrl, 2);
+    run(sim, 2);
+    // the cursor sits on the click: its halo must not drag strays under the cluster either
+    sim.setPointer(1000, 400);
+    ctrl.setPointer(1000, 400);
+    run(ctrl, 0.5);
+    run(sim, 0.5);
+    const c = sim.click(1000, 400, true)!;
+    run(sim, 3);
+    run(ctrl, 3);
+    const inMembers = new Set<number>(c.nodes);
+    let inside = 0;
+    for (let i = 0; i < sim.n; i++) {
+      if (c.members.includes(i)) continue;
+      const d = Math.hypot(sim.p.x[i] - c.cx, sim.p.y[i] - c.cy);
+      if (d < c.footprint - 3) inside++;
+    }
+    expect(inside).toBe(0);
+    // particles well outside the cluster never got a shove: they drift like the control
+    // (the halo pulls both runs alike; only the cluster differs)
+    let worst = 0;
+    let checked = 0;
+    for (let i = 0; i < sim.n; i++) {
+      if (inMembers.has(i)) continue;
+      const d0 = Math.hypot(ctrl.p.x[i] - c.cx, ctrl.p.y[i] - c.cy);
+      if (d0 < c.outer + 90) continue;
+      checked++;
+      worst = Math.max(worst, Math.hypot(sim.p.x[i] - ctrl.p.x[i], sim.p.y[i] - ctrl.p.y[i]));
+    }
+    console.log("checked", checked, "outer particles, worst displacement", worst.toFixed(1));
+    expect(checked).toBeGreaterThan(50);
+    expect(worst).toBeLessThan(45);
+  });
+});
+
+describe("click: shape does not depend on what earlier clicks left behind", () => {
+  /** [distance from the click to the nearest member, spacing unevenness, elongation] */
+  function shape(sim: FieldSimulation, c: Cluster) {
+    const { p } = sim;
+    const m = c.memberCount;
+    let hole = Infinity;
+    let mx = 0;
+    let my = 0;
+    for (let a = 0; a < m; a++) {
+      const i = c.members[a];
+      hole = Math.min(hole, Math.hypot(p.x[i] - c.cx, p.y[i] - c.cy));
+      mx += p.x[i];
+      my += p.y[i];
+    }
+    mx /= m;
+    my /= m;
+    const nn: number[] = [];
+    let sxx = 0;
+    let syy = 0;
+    let sxy = 0;
+    for (let a = 0; a < m; a++) {
+      let d = Infinity;
+      for (let b = 0; b < m; b++) {
+        if (b === a) continue;
+        d = Math.min(d, Math.hypot(p.x[c.members[a]] - p.x[c.members[b]], p.y[c.members[a]] - p.y[c.members[b]]));
+      }
+      nn.push(d);
+      const dx = p.x[c.members[a]] - mx;
+      const dy = p.y[c.members[a]] - my;
+      sxx += dx * dx;
+      syy += dy * dy;
+      sxy += dx * dy;
+    }
+    const mean = nn.reduce((a, b) => a + b, 0) / m;
+    const sd = Math.sqrt(nn.reduce((a, b) => a + (b - mean) ** 2, 0) / m);
+    const tr = sxx + syy;
+    const d = Math.sqrt(Math.max(0, (tr * tr) / 4 - (sxx * syy - sxy * sxy)));
+    return { hole, cv: sd / mean, ecc: Math.sqrt((tr / 2 + d) / Math.max(1e-6, tr / 2 - d)) };
+  }
+
+  it("later clicks form the same round, evenly spaced cluster as the first", () => {
+    // the first click sees an evenly spread field; every later one sees what the earlier
+    // clusters left behind (holes where particles were taken, clumps where they came back)
+    const sim = new FieldSimulation("full", 1897, 800);
+    run(sim, 3);
+    const spots: [number, number][] = [[1500, 330], [1380, 400], [1560, 300], [1450, 420], [1330, 330], [1520, 380]];
+    for (const [x, y] of spots) {
+      const c = sim.click(x, y)!;
+      expect(c).not.toBeNull();
+      run(sim, c.tIgnite + 0.25);
+      const s = shape(sim, c);
+      expect(s.hole).toBeLessThan(45); // no hollow middle (the old layout reached 83px)
+      expect(s.ecc).toBeLessThan(1.5); // round (the old layout reached 2.0)
+      expect(s.cv).toBeLessThan(0.35); // evenly spaced (the old layout reached 0.64)
+      run(sim, 3.4);
+    }
+  }, 30000);
+});
+
+describe("click: near the edges of the field", () => {
+  // top/bottom/left/right edges and corners (the top strip sits under the nav)
+  const spots: [number, number][] = [
+    [600, 4], [300, 30], [900, 20], [600, H - 4], [300, H - 30], [900, H - 20],
+    [4, 270], [30, 120], [W - 4, 270], [W - 30, 400], [10, 10], [W - 10, H - 10],
+  ];
+
+  it("keeps the cluster a round disc inside the field instead of a lopsided half", () => {
+    let ecc = 0;
+    for (const [x, y] of spots) {
+      const sim = new FieldSimulation("full", W, H);
+      run(sim, 2);
+      const c = sim.click(x, y, true)!;
+      expect(c).not.toBeNull();
+      // no bridge starts at a particle near the edge: it would wrap and drag its link across
+      for (let k = c.memberCount; k < c.nodes.length; k++) {
+        const j = c.nodes[k];
+        expect(sim.p.x[j]).toBeGreaterThanOrEqual(FIELD.cluster.feederEdge);
+        expect(sim.p.x[j]).toBeLessThanOrEqual(W - FIELD.cluster.feederEdge);
+        expect(sim.p.y[j]).toBeGreaterThanOrEqual(FIELD.cluster.feederEdge);
+        expect(sim.p.y[j]).toBeLessThanOrEqual(H - FIELD.cluster.feederEdge);
+      }
+      run(sim, 1.6);
+      let mx = 0;
+      let my = 0;
+      for (let a = 0; a < c.memberCount; a++) {
+        mx += sim.p.x[c.members[a]];
+        my += sim.p.y[c.members[a]];
+      }
+      mx /= c.memberCount;
+      my /= c.memberCount;
+      let sxx = 0;
+      let syy = 0;
+      let sxy = 0;
+      for (let a = 0; a < c.memberCount; a++) {
+        const dx = sim.p.x[c.members[a]] - mx;
+        const dy = sim.p.y[c.members[a]] - my;
+        sxx += dx * dx;
+        syy += dy * dy;
+        sxy += dx * dy;
+      }
+      const tr = sxx + syy;
+      const d = Math.sqrt(Math.max(0, (tr * tr) / 4 - (sxx * syy - sxy * sxy)));
+      ecc += Math.sqrt((tr / 2 + d) / Math.max(1e-6, tr / 2 - d));
+      // the centre was pulled in from the edge, the whole cluster is in the field
+      expect(c.cx).toBeGreaterThanOrEqual(FIELD.cluster.edgePad - 0.01);
+      expect(c.cx).toBeLessThanOrEqual(W - FIELD.cluster.edgePad + 0.01);
+      expect(c.cy).toBeGreaterThanOrEqual(FIELD.cluster.edgePad - 0.01);
+      expect(c.cy).toBeLessThanOrEqual(H - FIELD.cluster.edgePad + 0.01);
+      expect(c.memberCount).toBeGreaterThanOrEqual(12);
+    }
+    ecc /= spots.length;
+    console.log("mean eccentricity of edge clusters", ecc.toFixed(2));
+    expect(ecc).toBeLessThan(1.3); // was ~1.5 (max 2.1) before the centre was kept off the edge
+  });
+
+  it("never stretches a link across the field, live or while it fades after release", () => {
+    for (const [x, y] of spots) {
+      for (const hold of [true, false]) {
+        const sim = new FieldSimulation("full", W, H);
+        run(sim, 2);
+        const c = sim.click(x, y, hold)!;
+        let worst = 0;
+        for (let s = 0; s < 60 * 6; s++) {
+          sim.step(DT);
+          if (hold && s === 60 * 2.5) sim.endPress(c);
+          if (!sim.clusters.includes(c)) continue;
+          for (let e = 0; e < c.edgeCount; e++) {
+            if (c.released && edgeFade(c, e, sim.time - c.tRel) < 0.05) continue; // already out
+            const i = c.nodes[c.edges[e * 2]];
+            const j = c.nodes[c.edges[e * 2 + 1]];
+            worst = Math.max(worst, Math.hypot(sim.p.x[i] - sim.p.x[j], sim.p.y[i] - sim.p.y[j]));
+          }
+        }
+        expect(worst).toBeLessThan(FIELD.cluster.maxLink);
+      }
+    }
+  }, 30000);
+});
+
+describe("click: energy", () => {
+  it("arrives from the outside in and ignites the whole cluster", () => {
+    const sim = new FieldSimulation("full", W, H);
+    run(sim, 2);
+    const c = sim.click(1000, 400, true)!;
+    // feeders are reached first; the middle last
+    let feederMax = 0;
+    for (let k = c.memberCount; k < c.nodes.length; k++)
+      feederMax = Math.max(feederMax, c.arrive[k]);
+    let core = 0;
+    let coreN = 0;
+    let rim = 0;
+    let rimN = 0;
+    for (let a = 0; a < c.memberCount; a++) {
+      if (c.core[a]) {
+        core += c.arrive[a];
+        coreN++;
+      } else if (a > c.memberCount * 0.7) {
+        rim += c.arrive[a];
+        rimN++;
+      }
+    }
+    expect(c.arrive[c.memberCount]).toBeLessThanOrEqual(feederMax);
+    expect(core / coreN).toBeGreaterThan(rim / rimN);
+    expect(c.tIgnite).toBeGreaterThan(feederMax);
+    expect(c.tIgnite).toBeLessThan(2);
+
+    run(sim, c.tIgnite + 0.4);
+    expect(c.ignited).toBe(true);
+    let lit = 0;
+    for (let a = 0; a < c.memberCount; a++)
+      if (sim.p.boost[c.members[a]] > FIELD.cluster.nodeBoost * 0.8) lit++;
+    expect(lit).toBe(c.memberCount);
+    // lit members are the only boosted particles
+    let boosted = 0;
+    for (let i = 0; i < sim.n; i++) if (sim.p.boost[i] > 0.05) boosted++;
+    expect(boosted).toBe(c.memberCount);
+  });
+
+  it("stays charged while the press is held, and lets go shortly after it ends", () => {
+    const sim = new FieldSimulation("full", W, H);
+    run(sim, 2);
+    const c = sim.click(1000, 400, true)!;
+    run(sim, c.tIgnite + FIELD.energy.settle + 1);
+    expect(c.released).toBe(false);
+    expect(sim.clusters.length).toBe(1);
+    sim.endPress(c);
+    run(sim, 0.1);
+    expect(c.released).toBe(true);
+    // a press that is never let go still releases by itself
+    const long = new FieldSimulation("full", W, H);
+    run(long, 2);
+    const c2 = long.click(1000, 400, true)!;
+    run(long, c2.tIgnite + FIELD.energy.maxHold + 0.3);
+    expect(c2.released).toBe(true);
+  });
+
+  it("on release the charge reaches every particle, then everything is at rest within 3.5s", () => {
+    const sim = new FieldSimulation("full", W, H);
+    run(sim, 3);
+    sim.click(1000, 400);
+    const peak = new Float32Array(sim.n);
+    let restAt = -1;
+    for (let s = 0; s < 60 * 5; s++) {
+      sim.step(DT);
+      for (let i = 0; i < sim.n; i++) peak[i] = Math.max(peak[i], sim.p.pulse[i]);
+      if (restAt < 0 && sim.surges.length === 0 && sim.isAtRest()) restAt = s * DT;
+    }
+    let reached = 0;
+    for (let i = 0; i < sim.n; i++) if (peak[i] >= FIELD.surge.far * 0.9) reached++;
+    console.log("reached by the released charge:", reached, "/", sim.n, "rest at", restAt.toFixed(2));
+    expect(reached).toBe(sim.n);
     expect(restAt).toBeGreaterThan(0);
     expect(restAt).toBeLessThanOrEqual(3.5);
+    for (let i = 0; i < sim.n; i++) expect(sim.p.boost[i]).toBeLessThan(0.03);
   });
 
   it("caps concurrent clusters", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 1);
-    sim.click(400, 300);
-    sim.click(900, 300);
-    sim.click(1200, 500);
+    sim.click(400, 300, true);
+    sim.click(900, 300, true);
+    sim.click(1200, 500, true);
     const live = sim.clusters.filter((c) => !c.released).length;
     expect(live).toBeLessThanOrEqual(2);
   });
@@ -114,7 +402,7 @@ describe("click: ripple, cluster, dissolve", () => {
     const sim = new FieldSimulation("lite", 390, 700);
     run(sim, 1);
     sim.click(200, 300);
-    expect(sim.clusters[0]?.members.length ?? 0).toBeLessThanOrEqual(16);
+    expect(sim.clusters[0]?.memberCount ?? 0).toBeLessThanOrEqual(16);
   });
 });
 
@@ -151,85 +439,5 @@ describe("charge pulses", () => {
     const sim = new FieldSimulation("full", W, H);
     run(sim, 20);
     expect(sim.isAtRest()).toBe(true);
-  });
-});
-
-describe("cluster patterns", () => {
-  const clickKind = (sim: FieldSimulation, x: number, y: number) => {
-    sim.click(x, y);
-    return sim.clusters[sim.clusters.length - 1];
-  };
-
-  it("deals a different kind every click, and every kind before any repeats", () => {
-    const sim = new FieldSimulation("full", W, H);
-    run(sim, 3);
-    const kinds: string[] = [];
-    for (let k = 0; k < PATTERNS.length * 3; k++) {
-      kinds.push(clickKind(sim, 700, 400).kind);
-      run(sim, 4);
-    }
-    for (let k = 1; k < kinds.length; k++) expect(kinds[k]).not.toBe(kinds[k - 1]);
-    for (let b = 0; b < 3; b++) {
-      const bag = kinds.slice(b * PATTERNS.length, (b + 1) * PATTERNS.length);
-      expect(new Set(bag).size).toBe(PATTERNS.length);
-    }
-  });
-
-  it("builds a different structure on every click, even in the same place", () => {
-    const sim = new FieldSimulation("full", W, H);
-    run(sim, 3);
-    const seen = new Set<string>();
-    for (let k = 0; k < 12; k++) {
-      const c = clickKind(sim, 700, 400);
-      const sig = [c.kind, c.members.length, c.edgeCount, c.lx[0].toFixed(1)].join("|");
-      expect(seen.has(sig)).toBe(false);
-      seen.add(sig);
-      run(sim, 4);
-    }
-  });
-
-  it("turns slowly about the click point while it is held", () => {
-    const sim = new FieldSimulation("full", W, H);
-    run(sim, 3);
-    const c = clickKind(sim, 700, 400);
-    expect(Math.abs(c.omega)).toBeGreaterThan(0.1);
-    expect(Math.abs(c.omega)).toBeLessThan(0.4);
-    // the outermost member
-    let far = 0;
-    for (let a = 1; a < c.members.length; a++)
-      if (Math.hypot(c.lx[a], c.ly[a]) > Math.hypot(c.lx[far], c.ly[far])) far = a;
-    const i = c.members[far];
-    const angle = () => Math.atan2(sim.p.y[i] - c.cy, sim.p.x[i] - c.cx);
-    run(sim, 1.2);
-    const a0 = angle();
-    run(sim, 0.5);
-    let d = angle() - a0;
-    d = Math.atan2(Math.sin(d), Math.cos(d));
-    expect(d / 0.5).toBeCloseTo(c.omega, 1);
-  });
-
-  it("looks charged while held and is back to ambient brightness afterwards", () => {
-    const sim = new FieldSimulation("full", W, H);
-    run(sim, 3);
-    const c = clickKind(sim, 700, 400);
-    run(sim, TIMELINE.release - 0.2);
-    let lit = 0;
-    for (let a = 0; a < c.members.length; a++)
-      if (sim.p.boost[c.members[a]] > FIELD.cluster.nodeBoost * 0.45) lit++;
-    expect(lit).toBeGreaterThan(c.members.length * 0.9);
-
-    run(sim, 3.5);
-    for (let i = 0; i < sim.n; i++) expect(sim.p.boost[i]).toBeLessThan(0.03);
-    expect(sim.isAtRest()).toBe(true);
-  });
-
-  it("only particles in a structure are charged", () => {
-    const sim = new FieldSimulation("full", W, H);
-    run(sim, 3);
-    sim.click(700, 400);
-    run(sim, 1.5);
-    let lit = 0;
-    for (let i = 0; i < sim.n; i++) if (sim.p.boost[i] > 0.05) lit++;
-    expect(lit).toBe(sim.clusters[0].members.length);
   });
 });

@@ -14,8 +14,6 @@ export type Particles = {
   rot: Float32Array;
   spin: Float32Array;
   depth: Float32Array;
-  /** transient brightness from a passing ripple */
-  flash: Float32Array;
   /** brightness (and size) while part of a cluster */
   boost: Float32Array;
   /** 0..1: "charge" pulse intensity, decays exponentially */
@@ -52,7 +50,6 @@ export function createParticles(
     rot: new Float32Array(count),
     spin: new Float32Array(count),
     depth: new Float32Array(count),
-    flash: new Float32Array(count),
     boost: new Float32Array(count),
     pulse: new Float32Array(count),
     pulseAt: new Float32Array(count),

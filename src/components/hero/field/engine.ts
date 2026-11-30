@@ -1,5 +1,6 @@
 import { FIELD, dprFor, type LiveMode } from "./config";
 import { render } from "./render";
+import type { Cluster } from "./cluster";
 import { FieldSimulation, type Rect } from "./simulation";
 
 declare global {
@@ -45,6 +46,8 @@ export function createFieldEngine({
   let measureTimer = 0;
   let checkedEvent = -1;
   let degrades = 0;
+  // the cluster built by the press that is still down (released when the pointer comes up)
+  let pressed: { id: number; cluster: Cluster | null } | null = null;
 
   // rolling work-time window for adaptive quality
   const work = new Float32Array(FIELD.quality.window);
@@ -139,6 +142,7 @@ export function createFieldEngine({
     }
     if (
       process.env.NODE_ENV !== "production" &&
+      sim.clusters.length === 0 &&
       sim.time - sim.lastEvent > 4.2 &&
       checkedEvent !== sim.lastEvent
     ) {
@@ -175,7 +179,19 @@ export function createFieldEngine({
     if (!sim || e.button !== 0) return;
     if ((e.target as Element | null)?.closest(INTERACTIVE)) return;
     const { x, y } = local(e);
-    sim.click(x, y);
+    // a new press lets the previous one go; the cluster stays charged while this one is down
+    if (pressed) sim.endPress(pressed.cluster);
+    pressed = { id: e.pointerId, cluster: sim.click(x, y, true) };
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!sim || !pressed || pressed.id !== e.pointerId) return;
+    sim.endPress(pressed.cluster);
+    pressed = null;
+  };
+  // released anywhere, even outside the hero or the window
+  const onBlur = () => {
+    if (sim && pressed) sim.endPress(pressed.cluster);
+    pressed = null;
   };
   const onVisibility = () => sync();
 
@@ -189,6 +205,9 @@ export function createFieldEngine({
   host.addEventListener("pointerleave", onLeave);
   host.addEventListener("pointercancel", onLeave);
   host.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+  window.addEventListener("blur", onBlur);
   document.addEventListener("visibilitychange", onVisibility);
   io.observe(host);
   ro.observe(host);
@@ -207,6 +226,9 @@ export function createFieldEngine({
       host.removeEventListener("pointerleave", onLeave);
       host.removeEventListener("pointercancel", onLeave);
       host.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibility);
       io.disconnect();
       ro.disconnect();

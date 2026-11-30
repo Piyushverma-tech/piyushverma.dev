@@ -1,12 +1,12 @@
 import { COLOR, FIELD } from "./config";
-import { clusterEdgeAlpha } from "./cluster";
+import { edgeBump, edgeFade, edgeLit, edgeShow } from "./cluster";
 import { SHAPE } from "./layout";
 import type { Particles } from "./particles";
 import type { FieldSimulation } from "./simulation";
 
 const TAU = Math.PI * 2;
 const CL = FIELD.cluster;
-const RI = FIELD.ripple;
+const EN = FIELD.energy;
 const HA = FIELD.halo;
 const PL = FIELD.pulse;
 
@@ -27,7 +27,6 @@ export function render(
   ctx.lineWidth = 1;
   if (sim.linksEnabled) drawLinks(ctx, sim);
   drawClusterEdges(ctx, sim);
-  drawRipples(ctx, sim);
   drawParticles(ctx, sim);
   ctx.globalAlpha = 1;
   if (debug) {
@@ -109,7 +108,7 @@ function drawParticles(ctx: CanvasRenderingContext2D, sim: FieldSimulation) {
     const q = sim.quietAt(x, y) * edge;
     const pu = p.pulse[i];
     glowBucket[i] = -1;
-    const a = (p.alpha[i] + p.flash[i] + p.boost[i] + pu * PL.alpha) * q;
+    const a = (p.alpha[i] + p.boost[i] + pu * PL.alpha) * q;
     p.bucket[i] = a < 0.02 ? -1 : Math.min(B - 1, Math.floor((a / maxA) * B));
     // Charged nodes get the same bright overlay a pulse does, held for as long as the
     // particle belongs to a structure.
@@ -168,6 +167,8 @@ function drawLinks(ctx: CanvasRenderingContext2D, sim: FieldSimulation) {
       const my = p.y[i] + dy / 2;
       let a = (1 - d / dist) * (1 - d / dist) * FIELD.linkAlpha * sim.quietAt(mx, my);
       a *= 1 + PL.linkBoost * (p.pulse[i] + p.pulse[j]);
+      // links never run behind a live cluster
+      if (sim.clusters.length) a *= sim.clusterMask(mx, my);
       if (haloOn) {
         const dd = Math.sqrt((mx - ptr.x) ** 2 + (my - ptr.y) ** 2);
         if (dd < HA.outer) {
@@ -199,86 +200,165 @@ function drawLinks(ctx: CanvasRenderingContext2D, sim: FieldSimulation) {
   }
 }
 
-// Each edge has its own opacity (build/dissolve stagger x its weight x the quiet-zone
-// factor at its midpoint). Edges are bucketed into a few alpha levels so they still
-// batch into a handful of paths.
+// Per-link scratch, reused every frame. Each link has its own opacity (it draws on, lights
+// up as the energy runs along it, goes out after release), so links are bucketed into a few
+// alpha levels and still batch into a handful of paths.
 const LEVELS = 8;
-const edgeLevel = new Int8Array(512);
+const MAX_EDGES = 512;
+const edgeLevel = new Int8Array(MAX_EDGES);
+const edgeQuiet = new Int8Array(MAX_EDGES); // 0 full, 1 half, -1 hidden (behind the text)
+const edgeLen = new Float32Array(MAX_EDGES);
+const edgeLitNow = new Float32Array(MAX_EDGES);
+const edgeHead = new Float32Array(MAX_EDGES); // comet head, 0..1+ along the link, -1 = none
+const TAIL_ALPHA = [0.3, 0.6, 1] as const;
 
 /**
- * A structure is brighter than anything at rest: its edges are the lightest cyan at
- * several times an ambient link's opacity, and a small bead travels along every edge,
- * so it reads as live rather than drawn. Backbone edges are strong and facets faint.
+ * The cluster's links. Every link exists from the moment of the click at a faint opacity;
+ * the energy then runs along it as a comet (bright head, fading tail) from the end it
+ * reaches first, and the link stays lit behind it. Beads keep streaming inwards while the
+ * press is held. After release the links go out from the middle, flaring as the surge
+ * passes. Brightness and width only: no glow, no gradients.
  */
 function drawClusterEdges(ctx: CanvasRenderingContext2D, sim: FieldSimulation) {
   const { p } = sim;
-  const BD = CL.bead;
+  const BD = EN.bead;
   for (let c = 0; c < sim.clusters.length; c++) {
     const cl = sim.clusters[c];
     const age = sim.time - cl.t0;
-    const edges = Math.min(cl.edgeCount, edgeLevel.length);
-    let any = false;
+    const rel = cl.released ? sim.time - cl.tRel : 0;
+    const edges = Math.min(cl.edgeCount, MAX_EDGES);
+    let anyLine = false;
+    let anyComet = false;
     for (let e = 0; e < edges; e++) {
-      const i = cl.members[cl.edges[e * 2]];
-      const j = cl.members[cl.edges[e * 2 + 1]];
-      const a =
-        clusterEdgeAlpha(age, cl.edgeReach[e]) *
+      const bi = cl.edges[e * 2 + 1];
+      const i = cl.nodes[cl.edges[e * 2]];
+      const j = cl.nodes[bi];
+      const dx = p.x[j] - p.x[i];
+      const dy = p.y[j] - p.y[i];
+      const len = Math.max(1, Math.hypot(dx, dy));
+      if (len > CL.maxLink) {
+        // a node wrapped to the opposite edge: skip the link rather than draw it across the field
+        edgeLevel[e] = -1;
+        edgeHead[e] = -1;
+        edgeQuiet[e] = -1;
+        edgeLitNow[e] = 0;
+        edgeLen[e] = len;
+        continue;
+      }
+      const q = sim.quietAt((p.x[i] + p.x[j]) / 2, (p.y[i] + p.y[j]) / 2);
+      const lit = edgeLit(cl, e, age, len);
+      edgeLen[e] = len;
+      edgeLitNow[e] = lit;
+      edgeQuiet[e] = q > 0.75 ? 0 : q > 0.45 ? 1 : -1;
+      let a =
+        edgeShow(cl, e, age) *
+        (EN.edgeFaint + (EN.edgeLit - EN.edgeFaint) * lit) *
         cl.weight[e] *
-        sim.quietAt((p.x[i] + p.x[j]) / 2, (p.y[i] + p.y[j]) / 2);
-      edgeLevel[e] = a < 0.04 ? -1 : Math.min(LEVELS - 1, Math.floor(a * LEVELS));
-      if (edgeLevel[e] >= 0) any = true;
+        q;
+      // a bridge that has been stretched thin by drift fades instead of dragging across
+      if (bi >= cl.memberCount)
+        a *= Math.min(1, Math.max(0, 1 - (len - CL.bridgeMax * 0.75) / (CL.bridgeMax * 0.5)));
+      let head = -1;
+      if (cl.released) {
+        a *= edgeFade(cl, e, rel) * (1 + edgeBump(cl, e, rel));
+      } else {
+        const u = ((age - cl.edgeT0[e]) * EN.speed) / len;
+        if (u > 0 && u < 1 + EN.tail / len) {
+          head = u;
+          anyComet = true;
+        }
+      }
+      edgeHead[e] = head;
+      edgeLevel[e] =
+        a < 0.03 ? -1 : Math.min(LEVELS - 1, Math.floor(Math.min(1, a) * LEVELS));
+      if (edgeLevel[e] >= 0) anyLine = true;
     }
-    if (!any) continue;
-    for (let pass = 0; pass < 2; pass++) {
-      const beads = pass === 1;
-      ctx.strokeStyle = beads ? COLOR.charge : COLOR.pulse;
-      ctx.fillStyle = COLOR.charge;
+
+    if (anyLine) {
+      ctx.strokeStyle = COLOR.pulse;
       for (let level = 0; level < LEVELS; level++) {
-        ctx.globalAlpha = ((level + 0.5) / LEVELS) * (beads ? BD.alpha : CL.edgeAlpha);
+        ctx.globalAlpha = (level + 0.5) / LEVELS;
         let drew = false;
         ctx.beginPath();
         for (let e = 0; e < edges; e++) {
           if (edgeLevel[e] !== level) continue;
-          const i = cl.members[cl.edges[e * 2]];
-          const j = cl.members[cl.edges[e * 2 + 1]];
-          const x1 = p.x[i];
-          const y1 = p.y[i];
-          if (!beads) {
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(p.x[j], p.y[j]);
-          } else {
-            const dx = p.x[j] - x1;
-            const dy = p.y[j] - y1;
-            const len = Math.hypot(dx, dy);
-            if (len < 4) continue;
-            let u = (cl.phase[e] + (cl.dir[e] * (age * BD.speed)) / len) % 1;
-            if (u < 0) u += 1;
-            const bx = x1 + dx * u;
-            const by = y1 + dy * u;
-            ctx.moveTo(bx + BD.size, by);
-            ctx.arc(bx, by, BD.size, 0, TAU);
-          }
+          const i = cl.nodes[cl.edges[e * 2]];
+          const j = cl.nodes[cl.edges[e * 2 + 1]];
+          ctx.moveTo(p.x[i], p.y[i]);
+          ctx.lineTo(p.x[j], p.y[j]);
           drew = true;
         }
-        if (drew) {
-          if (beads) ctx.fill();
-          else ctx.stroke();
-        }
+        if (drew) ctx.stroke();
       }
     }
-  }
-}
 
-function drawRipples(ctx: CanvasRenderingContext2D, sim: FieldSimulation) {
-  for (let r = 0; r < sim.ripples.length; r++) {
-    const rp = sim.ripples[r];
-    const age = sim.time - rp.t0;
-    if (age >= RI.duration) continue;
-    ctx.strokeStyle = COLOR.pulse;
-    const life = 1 - age / RI.duration;
-    ctx.globalAlpha = 0.3 * life * Math.sqrt(life);
-    ctx.beginPath();
-    ctx.arc(rp.x, rp.y, RI.speed * age, 0, TAU);
-    ctx.stroke();
+    // comets: three tail segments of rising brightness, then the head
+    if (anyComet) {
+      ctx.strokeStyle = COLOR.charge;
+      ctx.fillStyle = COLOR.charge;
+      ctx.lineWidth = EN.width;
+      for (let qb = 0; qb < 2; qb++) {
+        for (let seg = 0; seg < 3; seg++) {
+          ctx.globalAlpha = TAIL_ALPHA[seg] * (qb ? 0.5 : 1);
+          let drew = false;
+          ctx.beginPath();
+          for (let e = 0; e < edges; e++) {
+            if (edgeHead[e] < 0 || edgeQuiet[e] !== qb) continue;
+            const i = cl.nodes[cl.edges[e * 2]];
+            const j = cl.nodes[cl.edges[e * 2 + 1]];
+            const len = edgeLen[e];
+            const uh = Math.min(1, edgeHead[e]);
+            const ut = Math.max(0, edgeHead[e] - EN.tail / len);
+            if (uh <= ut) continue;
+            const u0 = ut + ((uh - ut) * seg) / 3;
+            const u1 = ut + ((uh - ut) * (seg + 1)) / 3;
+            const dx = p.x[j] - p.x[i];
+            const dy = p.y[j] - p.y[i];
+            ctx.moveTo(p.x[i] + dx * u0, p.y[i] + dy * u0);
+            ctx.lineTo(p.x[i] + dx * u1, p.y[i] + dy * u1);
+            drew = true;
+          }
+          if (drew) ctx.stroke();
+        }
+        ctx.globalAlpha = qb ? 0.5 : 1;
+        let drew = false;
+        ctx.beginPath();
+        for (let e = 0; e < edges; e++) {
+          if (edgeHead[e] < 0 || edgeHead[e] > 1 || edgeQuiet[e] !== qb) continue;
+          const i = cl.nodes[cl.edges[e * 2]];
+          const j = cl.nodes[cl.edges[e * 2 + 1]];
+          const hx = p.x[i] + (p.x[j] - p.x[i]) * edgeHead[e];
+          const hy = p.y[i] + (p.y[j] - p.y[i]) * edgeHead[e];
+          ctx.moveTo(hx + EN.headSize, hy);
+          ctx.arc(hx, hy, EN.headSize, 0, TAU);
+          drew = true;
+        }
+        if (drew) ctx.fill();
+      }
+      ctx.lineWidth = 1;
+    }
+
+    // beads keep streaming inwards while the cluster is held
+    if (!cl.released && cl.ignited) {
+      ctx.fillStyle = COLOR.charge;
+      for (let qb = 0; qb < 2; qb++) {
+        ctx.globalAlpha = BD.alpha * (qb ? 0.5 : 1);
+        let drew = false;
+        ctx.beginPath();
+        for (let e = 0; e < edges; e++) {
+          if (edgeLitNow[e] < 0.9 || edgeQuiet[e] !== qb) continue;
+          const i = cl.nodes[cl.edges[e * 2]];
+          const j = cl.nodes[cl.edges[e * 2 + 1]];
+          let u = (cl.phase[e] + (age * BD.speed) / edgeLen[e]) % 1;
+          if (u < 0) u += 1;
+          const bx = p.x[i] + (p.x[j] - p.x[i]) * u;
+          const by = p.y[i] + (p.y[j] - p.y[i]) * u;
+          ctx.moveTo(bx + BD.size, by);
+          ctx.arc(bx, by, BD.size, 0, TAU);
+          drew = true;
+        }
+        if (drew) ctx.fill();
+      }
+    }
   }
 }
