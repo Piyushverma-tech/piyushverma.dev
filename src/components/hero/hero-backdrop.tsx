@@ -1,26 +1,21 @@
-import { FieldPoster } from "./field-poster";
-import { HeroField } from "./hero-field";
+import { HeroEarth } from "./earth/hero-earth";
 
-// The bottom of the field fades out so it never bleeds into "Selected work".
+// The bottom of the scene fades out so it never bleeds into "Selected work".
 const FADE_BOTTOM = "linear-gradient(to bottom, #000 62%, transparent 100%)";
 
 /**
- * Hero background. Server component: the poster is plain HTML (no client payload copy),
- * so LCP is the headline, never the canvas. `HeroField` (client) only owns the canvas and
- * flips `data-live` on this wrapper once the first frame is drawn; CSS does the cross-fade.
+ * Hero background. Server component: the CSS fallback inside `HeroEarth` is plain HTML, so
+ * LCP is the headline, never the canvas. The WebGL scene loads when the browser is idle and
+ * cross-fades in. Settings live in `earth/config.ts`. Not `aria-hidden`: the canvas is
+ * keyboard-steerable and carries its own accessible name.
  */
 export function HeroBackdrop() {
   return (
     <div
-      aria-hidden
-      data-field-mode="pending"
-      className="group pointer-events-none absolute inset-0 -z-10"
+      className="pointer-events-none absolute inset-0 -z-10"
       style={{ maskImage: FADE_BOTTOM, WebkitMaskImage: FADE_BOTTOM }}
     >
-      <div className="absolute inset-0 transition-opacity duration-500 group-data-[live=true]:opacity-0">
-        <FieldPoster />
-      </div>
-      <HeroField />
+      <HeroEarth />
     </div>
   );
 }
