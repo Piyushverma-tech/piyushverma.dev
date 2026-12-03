@@ -28,17 +28,16 @@ export const site = {
   hero: {
     lead: "From problem,",
     emphasis: "to production.",
-    // TODO(owner): final intro copy
+
     intro:
       "I'm a product engineer. I frame the problem, design the experience, then build and ship the product, end to end.",
   },
 
-  // TODO(owner): confirm every value below
-  email: "hello@piyushverma.dev",
+  email: "contact@piyushverma.dev",
   calendarUrl: "https://cal.com/piyushverma",
   socials: {
-    github: "https://github.com/piyushverma",
-    linkedin: "https://www.linkedin.com/in/piyushverma",
+    github: "https://github.com/piyushverma-tech",
+    linkedin: "https://www.linkedin.com/in/piyush-verma-dev",
   },
   resumeUrl: "/resume.pdf",
 
