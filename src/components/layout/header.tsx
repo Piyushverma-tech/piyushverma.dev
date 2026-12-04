@@ -66,12 +66,10 @@ export function Header() {
       <Container className="flex h-14 items-center justify-between">
         <Link
           href="/"
-          className="flex items-baseline gap-3"
+          className="flex items-baseline gap-3 font-semibold"
           onClick={() => setOpen(false)}
         >
-          <span className="text-sm font-semibold tracking-tight sm:text-base">
-            {site.name}
-          </span>
+          <span className="text-sm tracking-tight sm:text-base">{site.name}</span>
           <span className="text-fg-muted hidden text-sm sm:inline sm:text-base">
             {site.role}
           </span>

@@ -20,12 +20,12 @@ export function ProjectRow({ project }: { project: Project }) {
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <span
+            {/* <span
               aria-hidden
               className="border-line bg-surface text-fg-muted grid size-8 place-items-center rounded-lg border font-mono text-xs"
             >
               {initials(project.title)}
-            </span>
+            </span> */}
             <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
               {project.title}
             </h3>
@@ -50,8 +50,8 @@ export function ProjectRow({ project }: { project: Project }) {
         aria-hidden
         className="border-line bg-surface mt-6 grid aspect-[16/9] place-items-center overflow-hidden rounded-xl border transition-colors duration-200 group-hover:border-white/15"
       >
-        <span className="text-fg-subtle font-mono text-6xl select-none">
-          {initials(project.title)}
+        <span>
+          <img src={project.cover} alt={project.title} />
         </span>
       </div>
     </Link>

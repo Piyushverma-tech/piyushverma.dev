@@ -74,7 +74,7 @@ export function WorkSwitcher({
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setView(v.id)}
                   className={cn(
-                    "rounded-full px-3.5 py-1 text-sm transition-colors duration-200",
+                    "cursor-pointer rounded-full px-3.5 py-1 text-sm transition-colors duration-200",
                     selected ? "text-fg bg-white/10" : "text-fg-muted hover:text-fg",
                   )}
                 >

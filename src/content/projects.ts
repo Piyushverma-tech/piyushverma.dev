@@ -12,6 +12,7 @@ export type Project = {
   outcome: string;
   /** Shown in the chip, e.g. "2026". */
   period: string;
+  cover: string;
   draft: boolean;
   datePublished?: string;
   dateModified?: string;
@@ -26,30 +27,38 @@ export const projects: Project[] = [
     outcome:
       "An orbital decision system: re-entry prediction, visualisation and the data infrastructure behind it.",
     period: "2026",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
     draft: true,
   },
   {
-    slug: "dev-project-2",
+    slug: "salex",
     discipline: "development",
-    title: "Development project 2",
-    outcome: "One-line outcome goes here.",
-    period: "Draft",
+    title: "Salex",
+    outcome: "Multi-tenant B2B SaaS for sales data & team management",
+    period: "2025",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1747671757/Mockup_Ribbon_10_1_wfbbzy.png",
     draft: true,
   },
   {
-    slug: "dev-project-3",
+    slug: "codebin",
     discipline: "development",
-    title: "Development project 3",
-    outcome: "One-line outcome goes here.",
-    period: "Draft",
+    title: "Codebin",
+    outcome: "AI-powered developer productivity tool",
+    period: "2025",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1746034309/Portfolio/jppxrchyxo3p8zgxmb4v.png",
     draft: true,
   },
   {
-    slug: "dev-project-4",
+    slug: "iWitness",
     discipline: "development",
-    title: "Development project 4",
+    title: "iWitness",
     outcome: "One-line outcome goes here.",
-    period: "Draft",
+    period: "2024",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1753613599/Mockup_Ribbon_2_1_cbbako.png",
     draft: true,
   },
 
@@ -60,6 +69,8 @@ export const projects: Project[] = [
     title: "DRAKON",
     outcome: "The UX case study and full Figma work behind the DRAKON interface.",
     period: "2026",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
     draft: true,
   },
   {
@@ -68,6 +79,8 @@ export const projects: Project[] = [
     title: "Design project 2",
     outcome: "One-line outcome goes here.",
     period: "Draft",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
     draft: true,
   },
   {
@@ -76,6 +89,8 @@ export const projects: Project[] = [
     title: "Design project 3",
     outcome: "One-line outcome goes here.",
     period: "Draft",
+    cover:
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
     draft: true,
   },
 ];

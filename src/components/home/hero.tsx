@@ -17,7 +17,7 @@ export function Hero() {
         <div className="max-w-[60rem]">
           <h1
             data-field-quiet
-            className="w-fit max-w-full text-[clamp(2.5rem,6.2vw,2.35rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance uppercase"
+            className="w-fit max-w-full text-[clamp(2.5rem,6.2vw,2.15rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance uppercase"
           >
             <span className="text-fg-muted">{site.hero.lead}</span>{" "}
             <span>{site.hero.emphasis}</span>
