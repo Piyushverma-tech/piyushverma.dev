@@ -1,33 +1,208 @@
-{/* TODO(owner): draft case study stub. Same template for every project. */}
+**Role:** Lead Engineer. I design, build and run it.
+
+**Stack:** Next.js 15, React 19, TypeScript, Python (FastAPI), PostgreSQL, Redis, deck.gl, Web Workers, AWS Lambda (SST + OpenNext).
+
+## At a glance
+
+- **Built an orbital screening pipeline for 25,000+ objects.** I ingest the public catalog from two providers, serve it from Redis, keep 35 days of history in Postgres and recompute decay trends in the background.
+- **Seven scheduled jobs run the whole pipeline.** Ingest, trend worker, external re-entry predictions, solar flux, geomagnetic index, shadow evaluation and partition maintenance.
+- **0 unexplained mismatches in 107,451 comparisons.** My Python re-entry model matches the TypeScript original on real data. That is 11,919 live comparisons and 95,532 from a full-catalog sweep. 252,761 extra boundary tests found 0 unexplained differences. TypeScript stays authoritative until a canary rollout is designed.
+- **Estimates that evolve with every new orbital epoch.** Space-Track's TIP predictions are fixed snapshots issued few days before predicted re-entry. **DRAKON's estimates** are recomputed from the object's own orbital history at every new epoch, it assigns a decay tier once sufficient evidence appears and updates its estimate with every new orbital epoch until the object leaves the catalog.
+- **Every verdict has a trace.** One function decides each tier using three evidence groups: drag, mean-motion change and altitude. Inputs include BSTAR, N-dot, perigee, apogee and semi-major axis. The Decision Trace shows the contributing evidence and its strength.
+- **Interactive 2D/3D orbital intelligence.** Satellite tracks, 3D orbital path and SGP4 propagation runs in a Web Worker, visualized using deck.gl.
+- **Voxel-grid spatial indexing algorithm** for large-scale proximity analysis while avoiding an all-pairs O(N²) scan.
+- **99.98% call reliability.** 2 failures in 11,921 live calls. None in about 1600 runs after the first two.
+
+## Foundation
+
+A short glossary, since the rest assumes it.
+
+- **TLE (Two-Line Element set)** is a compact, fixed-width text format that encodes the orbital parameters of an Earth-orbiting object at a specific reference time (the epoch).
+- **SGP4 (Simplified General Perturbations 4)** is the standard mathematical model used to predict the position and velocity of Earth-orbiting objects from a TLE.
+- **TIP (Tracking and Impact Prediction)** is a time-stamped re-entry forecast issued by the 18th Space Defense Squadron via Space-Track. It is a snapshot at the moment of issue, subsequent messages may revise the forecast.
+- **Decay** is the gradual reduction in orbital energy, semi-major axis and orbital period caused by mechanical energy loss, primarily from atmospheric drag.
+- **Solar flux** is the measure of solar radio emissions at a 10.7 cm wavelength (F10.7 index) used to gauge solar activity and predict how much Earth's upper atmosphere will heat, expand, and increase drag on orbiting satellites.
+- **Re-entry** is the final phase of orbital decay when an object drops deep enough into Earth's upper atmosphere that aerodynamic drag and intense frictional heating cause it to either burn up or fall to the surface.
+- **BSTAR** is an empirical drag parameter in TLE sets that estimates how strongly an orbiting object is affected by atmospheric drag, derived from its mass, size, shape, and tracking data.
+- **Eccentricity (e)** is a value that shows an orbit's shape. 0 is a circle, 0 < e < 1 is an ellipse (closer to 1 means more stretched), 1 is parabolic, and > 1 is hyperbolic.
+- **Apogee** is the highest/farthest point from Earth along an orbit, where an orbiting object moves slowest.
+- **Perigee** is the lowest/closest point to Earth along an orbit, where an orbiting object moves fastest.
+- **Mean Motion** is the average angular speed of an orbiting object, typically measured in revolutions per day (in TLE data), representing the constant rate needed to complete one orbit in its actual period.
+- **N-dot** is the first time derivative of mean motion, representing the rate at which an object's angular orbital rate increases over time due to energy loss from atmospheric drag.
+- **Semi-Major Axis** is half the longest diameter of an elliptical orbit. It describes the orbit's size and determines its orbital energy and period in the two-body approximation.
 
 ## Problem
 
-_Draft. To be written._
+Satellites start showing signs of orbital decay days before an official re-entry prediction is published. Catching that early from public data is hard.
+
+Most orbital monitoring tools deliver an output: an alert, a risk score, a predicted date. The process behind the output is hard to inspect. Which data contributed? What assumptions were applied? Why was this object flagged?
+
+That's why I build DRAKON: an orbital decision-support system where every conclusion traces back to its data, calculations and evidence, so a risk can be assessed early and with confidence.
+
+### What makes it complex?
+
+1. **Orbital data is sparse and noisy.** I get discrete element sets, no continuous observations, no error bars.
+2. **Active satellites fake a decay signal.** Thruster activity can produce changes in orbital elements that resemble atmospheric drag. A naive detector flags that object.
+3. **False-positive proximity signals.** Station keeping, formations, docking and satellites deployed together all sit close to each other on purpose.
+4. **Continuous analysis at scale.** Tens of thousands of orbital objects, moving at several km/s. Derived data should stay current without recomputing everything on every request.
+5. **Browser-side computation and visualization.** Orbit propagation, spatial screening and an interactive 2D/3D globe have to coexist without freezing the interface.
+6. **Limited storage, compute and egress.** Neon, Vercel and Upstash each paused me once when I crossed a cap. forcing careful decisions about query patterns, caching, retention, and workload distribution.
 
 ## My role
 
-_Draft. To be written._
+Lead Engineer. I own the data pipeline, the model, the API, the globe UI and the Python service. I also run the cron jobs and the database.
 
 ## Approach
 
-_Draft. To be written._
+1. **Decouple computation from requests.** Data ingestion, queuing, model execution and caching run asynchronously on schedules. The UI reads the cache.
+2. **Screen before deep analysis.** A cheap single-epoch screen covers every object. Deeper multi-epoch analysis runs only where the first pass finds a signal. I spend compute where the evidence is strong.
+3. **Build conclusions from layered evidence.** A single-epoch drag screen is fast. A multi-epoch trend is stronger. Space-Track TIP messages add a published reference prediction. I show TIP next to my estimate so users can compare a fixed snapshot with an evolving one, I never let it override or tune my estimate.
+4. **Centralize decision resolution.** Every assessment passes through resolveReentryRisk(). It evaluates the available evidence and applies one consistent set of rules to pick the final tier.
+5. **Preserve uncertainty.** When the available data isn't sufficient to support a conclusion, the system returns "insufficient data" instead of guessing.
+6. **Measure before optimizing.** When a cap was hit, I profiled the real queries and timings first. Two of my first hypotheses were wrong. The numbers are in Result.
+7. **Keep the host replaceable.** Cron triggers, the compute service and provider access all sit behind narrow interfaces, so a hosting change is configuration.
+8. **Validate before deployment.** I change components incrementally, compare outputs against real data and write acceptance criteria before shipping. This makes behavioral regressions measurable.
 
 ## Implementation
 
-_Draft. To be written._
+1. **Ingest.** Space-Track is the primary source. CelesTrak covers debris clouds and acts as the fallback. Each cycle takes a Redis lock, merges fresh data into the current snapshot and never replaces it so a partial response can never authorize deletion. Only a full Space-Track resync with healthy debris feeds can remove decayed objects.
+2. **Store.** Redis holds the current catalog with a 2-hour live key and a permanent stale key as a fallback. Postgres holds history in daily partitions, keeping 35 days of data. Scheduled retention drops whole partitions instead of deleting rows. Objects that produce unreliable decay signals are never written until their orbital geometry evolves enough to pass the safety gate, which cut **12.5%** false positives and **7.4%** of history rows.
+3. **Trend worker.** A Postgres job queue feeds it. It claims jobs with `FOR UPDATE SKIP LOCKED`. It takes up to 200 per run, processes 10 at a time and saves progress after every slice, so a timeout mid-batch loses nothing. A failed job retries up to 3 times, then drops from the queue. Each job fits a recency-weighted regression over 30 days of history. The half-life is 3 days, or 1 day for objects below 250 km.
+4. **Resolve.** Three signals vote: drag (BSTAR), mean-motion change and altitude. Weights are 0.35, 0.25 and 0.40. Active payloads need all three to agree. A maneuver fakes the drag signal, so altitude has to agree before I call it decay.
+5. **Correct for space weather.** Solar activity thickens the upper atmosphere and speeds decay. I fetch NOAA F10.7 flux and scale the estimate. I built the same for geomagnetic storms. It runs in shadow mode only (see Decisions).
+6. **Show it.** A deck.gl globe works in 2D and 3D. SGP4 runs in a Web Worker, so the UI stays smooth. A voxel grid finds close objects without an all-pairs search. Ground tracks split at the antimeridian. The Decision Trace page rebuilds each explanation from stored signal values. It does not rerun the regression.
+7. **Schedule and run.** An external scheduler calls authenticated internal routes, and each route sizes its own timeouts from the time it has left. The cron lives outside the platform.
+8. **Extract the model to Python.**
+   1. Generate 87 golden cases from the real TypeScript functions.
+   2. Port the model function by function, preserving calculation order and constants.
+   3. Serve it as a private FastAPI service with a narrow request contract.
+   4. Run both models on live data, then on the full catalog, then at every threshold.
 
 ## Result
 
-_Draft. To be written._
+### Scale and freshness
+
+- **About 23,900 objects** tracked. The catalog grew about 40% (16,670 to roughly 23,300 objects) when I moved to Space-Track as the primary source.
+- **One Redis payload serves the catalog.** The dashboard and globe load it with a single read and the client caches it for 2 hours, matching the server TTL.
+- **Trend recomputation touches only what changed.** Jobs are created per object with a new epoch. A partial unique index keeps one pending job per object, and trend rows carry a version so an algorithm change can invalidate and requeue them. Requeueing needs both a stale version and a new epoch, a guard I added after an early bug flooded the queue with the whole catalog.
+- **Classification changes are logged, not every recomputation.** `trend_snapshots` is append-only and written only when the tier or decay signal differs from the last run. It drives the New / Escalated / Active / Watching triage on the dashboard.
+
+### Cost: four caps, four design changes
+
+| Cap                       | What happened                                           | Cause                                                                                          | What I changed                                                                                            | Outcome                                    |
+| ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Neon storage, 500 MB      | 85% used on Aug 4                                       | Catalog grew 40%                                                                               | Stable-geometry gate at ingest, daily partitions dropped whole, float4 columns for history, 35-day window | Steady at about 357–363 MB through October |
+| Neon transfer, 5 GB/month | Reached on Sep 22, nine days after live shadowing began | Three near-full-table reads of a 36-column table, one of them uncached on every dashboard load | Two-phase sampling, 17- and 25-column projections, 10-minute Redis cache, hourly cadence                  | October closed at 3.41 GB                  |
+| Upstash Redis bandwidth   | Suspended Oct 25                                        | 23.7k-entry catalog fetched on every shadow call, with the live and stale keys both read       | Stale key read only on a miss                                                                             | Fix shipped, measuring since resume        |
+| Vercel Active CPU         | Projects paused Nov 3                                   | Not isolated to a single route (see below)                                                     | Moved DRAKON to AWS Lambda (SST + OpenNext)                                                               | Running again                              |
+
+Three details from that work:
+
+- **Sample before loading full records.** The shadow job needs 20 objects. It used to load all 23,627 full rows to pick them. It now reads three light columns for the whole table, samples from those and fetches full rows for the winners only.
+- **Narrow columns by evidence.** I derived the minimal column sets by reading every consumer: 17 of 36 columns for the geomagnetic job and 25 of 36 for the dashboard.
+- **Where I was wrong.** I assumed re-parsing the TLE catalog was the cost. Instrumentation showed 2.47 s on average waiting for Redis against 0.2 s of parsing across 23,673 entries. That finding led to the double-read fix.
+
+### Reliability
+
+- **Ingestion fails safe.** A Redis lock serializes read-modify-write, a failed provider falls back to the other, and a permanent stale snapshot keeps the globe working through an outage. If both snapshots are missing, the API returns 503 instead of an empty catalog that looks valid.
+- **Silent failures got detectors.** The Alpha-5 bug dropped objects without an error, so catalog size and per-group debris health are now checked on every cycle.
+- **The trend queue recovers on its own.** Slice-level persistence, bounded retries and cleanup of abandoned jobs mean a crashed run leaves no stuck work. A reset that violated a partial unique index was replaced with a delete.
+- **A live shadow run showed 99.98% call reliability:** 2 failures in 11,921 calls, both timeouts early in the run, none in about 1600 runs after.
+
+### Frontend responsiveness
+
+- **Propagation is off the main thread.** One persistent Web Worker runs SGP4. Each 5-second position refresh sends the full catalog in one batched message instead of one message per satellite.
+- **Spatial screening is not O(N²).** All-pairs comparison over 23,900 objects is about 285 million distance checks. The voxel grid checks each object against 27 neighboring cells. The cell size follows the detection radius.
+- **Expensive work is debounced and bounded.** Density screening waits 500 ms, band tracks 300 ms and forecast scrubbing 600 ms. The map draws only the nearest 50 candidate pairs while aggregate statistics use the full set.
+- **Data fetching never blocks the first render.** Trend data loads lazily, TIP predictions are optional enrichment, and charts use a tree-shaken ECharts build.
+
+### Validating the Python re-entry model
+
+I designed the checks to be hard to pass.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/drakon/python-validation.svg"
+      alt="Six validation gates for the Python port. Golden fixtures, HTTP contract tests, live shadow, a full-catalog sweep, boundary jitter and an exit review. No unexplained mismatches at any gate."
+      width={760}
+      height={640}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>Six gates. Each one adds a harder test.</figcaption>
+</figure>
+
+1. **Model parity.** 0 unexplained mismatches in 107,451 comparisons on real data: 11,919 live shadow comparisons and 95,532 from a full-catalog sweep.
+2. **Independent inputs.** The live comparisons measure run volume. Stratified sampling re-compares rare cases, so they are not 11,919 independent inputs. The sweep covers all 23,883 real objects at four solar-flux settings.
+3. **Boundary stress.** 252,761 further comparisons around decision thresholds found 0 unexplained differences.
+4. **A measured float gap.** 1,944 boundary cases differed in the last digits (about 1.5e-14 relative). The cause is a cube root: V8 and C round it 1 ulp apart, and later steps amplify the gap to about 1e-14. I measured it and documented it.
+5. **Exit criteria written first.** volume, zero categorical disagreement, bounded numerical tolerance, reliability, latency and no pipeline regression. Five passed with directly measured evidence. The sixth, pipeline regression was monitored daily, with no regression detected, although a historical baseline was unavailable for direct comparison. Python compute stayed flat at about 1.6 s per run, and the worst daily p95 for the whole route was 18.6 s against a 90 s limit.
+6. **Planned canary and fallback behavior.** The jitter pass found one Python-only failure, a perigee of exactly 0.0 on an eccentric orbit. The canary will fall back to TypeScript on any Python error.
+
+### Evolving estimates versus TIP snapshots
+
+A TIP message is a fixed forecast snapshot. A DRAKON estimate is recomputed at every new epoch, applying altitude-dependent thresholds as the object descends. So the two behave differently over an object's last days. I show both side by side, and TIP never feeds back into the model.
+
+- **At first TIP publication,** typically around 4 days before predicted re-entry, DRAKON's estimate is already within 2-3 days of the TIP-predicted time. DRAKON begins producing an estimate when the object's orbital history shows first decay signal.
+- **At re-entry,** DRAKON's estimate in terminal zone may differ from TIP's predicted time by 7 to 24 hours.
+
+This is a comparison between two independent estimates, not a score against ground truth. Exact re-entry time stays uncertain until the final descent, so I treat TIP as a reference point.
 
 ## Architecture
 
-_Draft. To be written._
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/drakon/architecture.svg"
+      alt="DRAKON system architecture. Space-Track, CelesTrak and NOAA feed an ingest job. Redis and Postgres store the data. A trend worker and one resolver produce verdicts. API routes serve a browser globe. A private Python service runs the same model for comparison."
+      width={760}
+      height={640}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>Data flows down. The dashed line is comparison only.</figcaption>
+</figure>
+
+1. **Writes are scheduled and reads are cached.** The ingest and trend jobs write. Every user-facing endpoint reads Redis or a precomputed table.
+2. **The browser does orbit math. The server does evidence.** SGP4 runs in a Web Worker. Regression and classification run server-side and persist.
+3. **Redis holds current data. Postgres holds history.** Redis serves the catalog, flux and TIP. Postgres holds the time series and the derived trends.
+4. **The Python service is private.** Only server code reaches it, through one TypeScript client. The service knows nothing about where it runs.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/drakon/resolver-flow.svg"
+      alt="Decision flow of resolveReentryRisk. Low-perigee objects check for maneuvers, then take the more urgent estimate. Standard objects use the trend, and payloads need three agreeing signals. Objects with no trend use a single-epoch screen for debris or report insufficient data for payloads. A confidence ceiling caps the final tier."
+      width={760}
+      height={600}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>The safety gates inside the resolver.</figcaption>
+</figure>
 
 ## Decisions
 
-_Draft. To be written._
+1. **Merge, never replace.** A partial provider response must not erase known objects, so only a full Space-Track resync with healthy debris feeds can remove one. A fallback source can refresh the catalog but never authorize deletion.
+2. **Keep the read path pure.** `GET /api/tle` only reads Redis. Traffic can't trigger provider calls, writes or recomputation, and cost depends on the schedule, not on visitors.
+3. **Drop partitions, not rows.** Deleting millions of rows bloats Postgres and needs a vacuum, which is expensive on a 500 MB limit. Dropping a partition frees space immediately. I also pre-create seven days of partitions, so ingestion never reaches a day with no table.
+4. **Put the scheduler outside the platform.** An external scheduler with authenticated routes gave me sub-hourly control, and every route stays idempotent.
+5. **Queue on Postgres.** The trend job needed durability and retries at modest volume, so a table with `SKIP LOCKED` was enough. I avoided a broker and a new dependency to operate.
+6. **Fetch narrow, then wide.** The shadow job needs 20 objects. It first reads 3 light columns for the whole catalog and samples from those. Then it loads full rows for the winners only. This protects my Neon transfer cap.
+7. **Port only the model.** Regression, cron and persistence stay in TypeScript. The model needed to preserve decision-level parity across languages, with explicitly bounded numerical tolerances.
+8. **Generate tests from production code.** The golden cases come from real TypeScript output. Hand-written expectations would copy my own mistakes.
+9. **Keep the service blind to its host.** One TypeScript client reads the service URL. A host change is a config change.
+10. **Exact by default.** Only 3 float fields get a numerical tolerance. Each one is named and justified.
+11. **Shadow before canary.** The Python result ran beside the TypeScript result on live data for 42 days without ever being served. Exit criteria were written first. Python failures were telemetry, never user-facing.
+12. **Predeclare the test, then run it.** For the geomagnetic-storm correction I wrote the pass criteria into a log before pulling any data. Run 3 covered three storms and the correction failed: one storm's effect pointed the wrong way and another missed one of two time horizons by 0.002. I shipped nothing. Production uses solar flux only, and the correction keeps running in shadow until it passes a test it can't pass by accident.
 
 ## Trade-offs
 
-_Draft. To be written._
+1. **Screening, not precision.** I work from public orbital elements. I have no maneuver data and no error bars. The collision map shows density and close approaches, not collision probability.
+2. **Caution costs speed.** Payloads need three agreeing signals. A real decay can read as stable until the evidence lines up. I chose fewer false alarms.
+3. **Conservative early classification.** Highly eccentric orbital geometries can produce unreliable decay signals. I temporarily suppress these classifications, then hand objects back to the decay resolver as their orbital geometry evolves. This can delay the verdict.
+4. **Retention limits calibration.** The 35-day window protects storage and also deletes the history that calibration needs. Storms older than five weeks are gone unless I archive the exports.
+5. **The queue is simple, not unbounded.** A worker run takes up to 200 jobs every 30 minutes, which fits the current load. A full-catalog recompute would take many cycles.
+6. **Two languages cost a boundary.** I pay for a contract, version checks and a documented float gap in exchange for a model I can run anywhere.
+7. **Parity is not truth.** The comparison proves the port matches the original. It says nothing about how accurate either model is. TIP gives me a second, independent estimate to compare against, but only objects that have a TIP message can be compared at all.

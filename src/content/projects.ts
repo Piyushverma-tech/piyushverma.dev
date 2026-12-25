@@ -16,6 +16,8 @@ export type Project = {
   draft: boolean;
   datePublished?: string;
   dateModified?: string;
+  githubUrl?: string;
+  liveUrl?: string;
 };
 
 export const projects: Project[] = [
@@ -26,20 +28,24 @@ export const projects: Project[] = [
     title: "DRAKON",
     outcome:
       "An orbital decision system: re-entry prediction, visualisation and the data infrastructure behind it.",
-    period: "2026",
+    period: "2026 - Present",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
     draft: true,
+    githubUrl: "https://github.com/Piyushverma-tech/drakon",
+    liveUrl: "https://d3ek2lczi7hsuh.cloudfront.net/",
   },
   {
     slug: "salex",
     discipline: "development",
     title: "Salex",
     outcome: "Multi-tenant B2B SaaS for sales data & team management",
-    period: "2025",
+    period: "2025-2026",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1747671757/Mockup_Ribbon_10_1_wfbbzy.png",
     draft: true,
+    githubUrl: "https://github.com/Piyushverma-tech/salex",
+    liveUrl: "https://salex.example.com/",
   },
   {
     slug: "codebin",
@@ -51,16 +57,16 @@ export const projects: Project[] = [
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1746034309/Portfolio/jppxrchyxo3p8zgxmb4v.png",
     draft: true,
   },
-  {
-    slug: "iWitness",
-    discipline: "development",
-    title: "iWitness",
-    outcome: "One-line outcome goes here.",
-    period: "2024",
-    cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1753613599/Mockup_Ribbon_2_1_cbbako.png",
-    draft: true,
-  },
+  // {
+  //   slug: "iWitness",
+  //   discipline: "development",
+  //   title: "iWitness",
+  //   outcome: "One-line outcome goes here.",
+  //   period: "2024",
+  //   cover:
+  //     "https://res.cloudinary.com/dsrmecb5y/image/upload/v1753613599/Mockup_Ribbon_2_1_cbbako.png",
+  //   draft: true,
+  // },
 
   // Design (home shows 3). DRAKON first.
   {

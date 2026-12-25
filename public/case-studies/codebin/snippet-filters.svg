@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="464" viewBox="0 0 760 464" role="img" aria-labelledby="t d"><title id="t">Finding a saved snippet</title><desc id="d">Six sample snippets narrow to three favorites, two title matches for retry and one snippet tagged with both JavaScript and API.</desc><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#a78bfa"/></marker></defs>
+<rect x="0" y="0" width="760" height="464" rx="16" fill="#1a1b1c" stroke="none"/>
+<rect x="24" y="22" width="34" height="34" rx="10" fill="#8b5cf6" stroke="none"/>
+<path d="M35 34l-5 5 5 5m12-10 5 5-5 5m-4-13-4 16" stroke="white" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/>
+<text x="70" y="45" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#fafafa" text-anchor="start">Finding a saved snippet</text>
+<text x="735" y="44" font-family="Consolas, monospace" font-weight="600" font-size="12" fill="#c4b5fd" text-anchor="end">CODEBIN  /  02</text>
+<rect x="24" y="78" width="138" height="34" rx="17" fill="#33284b" stroke="#63518a"/>
+<text x="40" y="100" font-family="Arial, sans-serif" font-weight="600" font-size="14" fill="#c4b5fd" text-anchor="start">★  Favorites</text>
+<rect x="174" y="78" width="224" height="34" rx="17" fill="#212121" stroke="#48484b"/>
+<text x="190" y="100" font-family="Arial, sans-serif" font-weight="600" font-size="14" fill="#fafafa" text-anchor="start">Search    rEtRy</text>
+<rect x="410" y="78" width="148" height="34" rx="17" fill="#33284b" stroke="#63518a"/>
+<text x="426" y="100" font-family="Arial, sans-serif" font-weight="600" font-size="14" fill="#c4b5fd" text-anchor="start">#  JavaScript</text>
+<rect x="570" y="78" width="90" height="34" rx="17" fill="#33284b" stroke="#63518a"/>
+<text x="586" y="100" font-family="Arial, sans-serif" font-weight="600" font-size="14" fill="#c4b5fd" text-anchor="start">#  API</text>
+<rect x="24" y="134" width="712" height="302" rx="12" fill="#212121" stroke="#39393c"/>
+<text x="42" y="162" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">SNIPPET</text>
+<text x="220" y="162" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">TAGS</text>
+<text x="420" y="162" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">VIEW</text>
+<text x="544" y="162" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">FILTER RESULT</text>
+<rect x="32" y="176" width="696" height="39" rx="8" fill="#382959" stroke="#654999"/>
+<text x="42" y="201" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#c4b5fd" text-anchor="start">Retry fetch</text>
+<text x="220" y="201" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#c4b5fd" text-anchor="start">JavaScript, API</text>
+<text x="420" y="201" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#c4b5fd" text-anchor="start">Favorite</text>
+<text x="544" y="201" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#c4b5fd" text-anchor="start">Matches all filters</text>
+<text x="42" y="242" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#fafafa" text-anchor="start">Retry fetch</text>
+<text x="220" y="242" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Python, API</text>
+<text x="420" y="242" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Favorite</text>
+<text x="544" y="242" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Missing JavaScript</text>
+<text x="42" y="283" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#fafafa" text-anchor="start">Retry fetch</text>
+<text x="220" y="283" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">JavaScript, API</text>
+<text x="420" y="283" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Trash</text>
+<text x="544" y="283" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">In Trash</text>
+<text x="42" y="324" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#fafafa" text-anchor="start">Retry fetch</text>
+<text x="220" y="324" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">JavaScript, API</text>
+<text x="420" y="324" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Regular</text>
+<text x="544" y="324" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Outside Favorites</text>
+<text x="42" y="365" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#fafafa" text-anchor="start">Sort rows</text>
+<text x="220" y="365" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">JavaScript</text>
+<text x="420" y="365" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Favorite</text>
+<text x="544" y="365" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">No search match</text>
+<text x="42" y="406" font-family="Arial, sans-serif" font-weight="600" font-size="13.5" fill="#fafafa" text-anchor="start">Parse data</text>
+<text x="220" y="406" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">API</text>
+<text x="420" y="406" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">Trash</text>
+<text x="544" y="406" font-family="Arial, sans-serif" font-weight="400" font-size="13.5" fill="#c2c2cb" text-anchor="start">In Trash</text>
+</svg>

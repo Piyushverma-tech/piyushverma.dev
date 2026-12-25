@@ -35,9 +35,9 @@ export function ProjectRow({ project }: { project: Project }) {
             {project.outcome}
           </p>
         </div>
-        <span className="mt-1.5 inline-flex shrink-0 items-center gap-1.5 text-sm font-medium">
-          <span className="hidden sm:inline">Read case study</span>
-          <span className="sr-only sm:hidden">Read case study</span>
+        <span className="mt-1.5 inline-flex shrink-0 items-center gap-1.5 text-sm font-medium hover:underline">
+          <span className="hidden sm:inline">Read more</span>
+          <span className="sr-only sm:hidden">Read more</span>
           <ArrowRight
             aria-hidden
             className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"

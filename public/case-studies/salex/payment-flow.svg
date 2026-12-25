@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">SaleX payment and subscription flow</title>
+  <desc id="d">A sequence between the browser, the Next.js API, Razorpay and MongoDB. The server creates an order from its own price table, the browser pays in Razorpay Checkout, the server verifies the HMAC signature, then writes a payment record and upserts the subscription.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;fill:#e6ebf7}
+      .title{font-size:15px;font-weight:700}
+      .sub{font-size:11px;fill:#7f8fb0}
+      .h{font-size:10.5px;font-weight:700;letter-spacing:.09em;fill:#5b9bff}
+      .n{font-size:12.5px;font-weight:600}
+      .d{font-size:10.5px;fill:#8fa0c2}
+      .m{font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:10.5px;fill:#a9c4ff}
+      .num{font-size:10px;font-weight:700;text-anchor:middle;fill:#cfe0ff}
+      .chip{fill:#0f1a38;stroke:#2a3d6b}
+      .hot{fill:#0e2147;stroke:#3b82f6}
+      .vio{fill:#1a1236;stroke:#8b5cf6}
+      .grn{fill:#0b2a22;stroke:#10b981}
+      .amb{fill:#2b2008;stroke:#f59e0b}
+      .life{stroke:#1f2e52;stroke-width:1.2;stroke-dasharray:3 5}
+      .ln{stroke:#6f8fd6;stroke-width:1.6;fill:none}
+      .ret{stroke:#6f8fd6;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+      .pay{stroke:#8b5cf6;stroke-width:1.8;fill:none}
+      .mask{fill:#060b1a}
+    </style>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#101b36"/></pattern>
+    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8fd6"/></marker>
+    <marker id="v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b5cf6"/></marker>
+  </defs>
+
+  <rect width="760" height="660" rx="18" fill="#060b1a"/>
+  <rect width="760" height="660" rx="18" fill="url(#dots)"/>
+  <rect x="0.5" y="0.5" width="759" height="659" rx="18" fill="none" stroke="#1b2744"/>
+  <rect x="30" y="0" width="120" height="3" rx="1.5" fill="url(#bar)"/>
+  <text x="30" y="38" class="title">Payment flow · order, checkout, verify, activate</text>
+
+  <!-- lane headers -->
+  <rect x="50"  y="56" width="120" height="32" rx="9" class="hot"/><text x="110" y="76" text-anchor="middle" class="n" style="font-size:12px">Browser</text>
+  <rect x="230" y="56" width="120" height="32" rx="9" class="hot"/><text x="290" y="76" text-anchor="middle" class="n" style="font-size:12px">Next.js API</text>
+  <rect x="420" y="56" width="120" height="32" rx="9" class="vio"/><text x="480" y="76" text-anchor="middle" class="n" style="font-size:12px">Razorpay</text>
+  <rect x="590" y="56" width="120" height="32" rx="9" class="grn"/><text x="650" y="76" text-anchor="middle" class="n" style="font-size:12px">MongoDB</text>
+  <path d="M110 88V570M290 88V570M480 88V570M650 88V570" class="life"/>
+
+  <!-- 1 -->
+  <circle cx="34" cy="130" r="9" class="chip"/><text x="34" y="133.5" class="num">1</text>
+  <path d="M110 130H288" class="ln" marker-end="url(#a)"/>
+  <text x="200" y="122" text-anchor="middle" class="m">POST /api/subscriptions</text>
+  <text x="200" y="145" text-anchor="middle" class="d">{ plan, billingCycle }</text>
+  <!-- 2 -->
+  <circle cx="34" cy="180" r="9" class="chip"/><text x="34" y="183.5" class="num">2</text>
+  <path d="M290 180H478" class="ln" marker-end="url(#a)"/>
+  <text x="385" y="172" text-anchor="middle" class="d" style="fill:#c7d3ee">create customer + order</text>
+  <text x="385" y="195" text-anchor="middle" class="d">price from server constants</text>
+  <!-- 3 -->
+  <circle cx="34" cy="222" r="9" class="chip"/><text x="34" y="225.5" class="num">3</text>
+  <path d="M480 222H292" class="ret" marker-end="url(#a)"/>
+  <text x="385" y="214" text-anchor="middle" class="m">order_id</text>
+  <!-- 4 -->
+  <circle cx="34" cy="262" r="9" class="chip"/><text x="34" y="265.5" class="num">4</text>
+  <path d="M290 262H112" class="ret" marker-end="url(#a)"/>
+  <text x="200" y="254" text-anchor="middle" class="m">order_id · amount · key_id</text>
+
+  <!-- 5 -->
+  <circle cx="34" cy="318" r="9" class="vio"/><text x="34" y="321.5" class="num">5</text>
+  <path d="M110 318H478" class="pay" marker-end="url(#v)"/>
+  <text x="295" y="310" text-anchor="middle" class="n" style="font-size:11.5px;fill:#d6c8ff">Checkout opens in the browser</text>
+  <text x="295" y="334" text-anchor="middle" class="d">user pays with card or UPI, the server never sees card data</text>
+  <!-- 6 -->
+  <circle cx="34" cy="368" r="9" class="chip"/><text x="34" y="371.5" class="num">6</text>
+  <path d="M480 368H112" class="ret" marker-end="url(#a)"/>
+  <text x="295" y="360" text-anchor="middle" class="m">payment_id + signature</text>
+
+  <!-- 7 -->
+  <circle cx="34" cy="410" r="9" class="chip"/><text x="34" y="413.5" class="num">7</text>
+  <path d="M110 410H288" class="ln" marker-end="url(#a)"/>
+  <text x="200" y="402" text-anchor="middle" class="m">POST /verify-payment</text>
+  <text x="200" y="425" text-anchor="middle" class="d">ids, signature, plan, cycle</text>
+
+  <!-- 8 -->
+  <circle cx="34" cy="470" r="9" class="hot"/><text x="34" y="473.5" class="num">8</text>
+  <rect x="190" y="450" width="200" height="40" rx="10" class="hot"/>
+  <text x="290" y="467" text-anchor="middle" class="n" style="font-size:11.5px">verify HMAC-SHA256</text>
+  <text x="290" y="481" text-anchor="middle" class="m" style="font-size:10px">order_id | payment_id</text>
+
+  <!-- 9 -->
+  <circle cx="34" cy="522" r="9" class="chip"/><text x="34" y="525.5" class="num">9</text>
+  <path d="M290 522H648" class="ln" marker-end="url(#a)"/>
+  <text x="520" y="514" text-anchor="middle" class="n" style="font-size:11.5px;fill:#c7d3ee">Payment.create + Subscription upsert</text>
+  <text x="520" y="537" text-anchor="middle" class="d">endDate = now + 1 month or 1 year</text>
+  <!-- 10 -->
+  <circle cx="34" cy="556" r="9" class="grn"/><text x="34" y="559.5" class="num">10</text>
+  <path d="M290 556H112" class="ret" marker-end="url(#a)"/>
+  <text x="200" y="548" text-anchor="middle" class="m">200 · plan active</text>
+
+  <!-- note -->
+  <rect x="30" y="586" width="700" height="56" rx="12" class="amb"/>
+  <text x="46" y="607" class="n" style="font-size:12px">Expiry is lazy, there is no cron.</text>
+  <text x="46" y="624" class="d">GET /api/subscriptions flips trialing or active to inactive once endDate has passed. The deal and team gates read that status.</text>
+  <text x="46" y="637" class="d">Razorpay runs in test mode, so no real money moves.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowOWVlZGExOC0zMDFjLTQ0NzMtODE3OS04MzVlOWRmMWNiMzcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLXJ2sW6NQwAyeuy0Q3rwhwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowMDE5MGYyYS1kNmUzLTRlMzgtODFiNC1mMjUxMTRhNzE3YzFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoB9Qe3hrudSNoDGQCFmsPigAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggILYzqlUXEA3mzbpG60IwhN+iKPkg4AwiIS24PtCSu4mkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaO4roNHYuEYF3TpqLAMGDJ4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIH+785T1quIwsKaddEplSYBI2txsWO/l7UpZkMD5L0D2ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRr9Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjA5ZWVkYTE4LTMwMWMtNDQ3My04MTc5LTgzNWU5ZGYxY2IzNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmRhY2E3YTUyLTRmOWYtNDZmNi05OTQyLTJhNGI0NTc0ZDdkNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAgtjOqVRcQDebNukbrQjCE36Io+SDgDCIhLbg+0JK7iaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggGDzj/oc1mNxIqU26hmjUcVsoqBXQFyV56MApLI6oKiWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg3EkyLGWW260BnkbbbcDCo1xj/SLZa7bjjpUPTO+IRmJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQASAIX6UX0tJ6Jt7++7w/fQaGjSNJNqUXYZpnt7EvTPFEzYlLuxIQnOOOU1ma9vZpYeQegJS+XwmdbmZKNAWCi4=</c2pa:manifest></metadata></svg>

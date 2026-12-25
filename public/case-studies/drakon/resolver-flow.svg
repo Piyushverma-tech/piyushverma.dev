@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" role="img" aria-labelledby="t d"><title id="t">How DRAKON turns evidence into a re-entry verdict</title><desc id="d">A decision flow. A high-apogee / low-perigee geometry gate defers decay classification and rechecks the object with the next TLE. Low-perigee objects check for maneuvers, then take the more urgent of an altitude estimate and a trend. Normal objects need an actionable trend and, for payloads, three agreeing signals. Objects without a trend fall back to a single-epoch screen for debris, or insufficient data for payloads. A confidence ceiling caps the final tier.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f99"/></marker></defs><rect x="0.5" y="0.5" width="759" height="599" rx="12" fill="#0e1013" stroke="#262a31"/><rect x="230" y="20" width="300" height="44" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="380.0" y="47.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Latest TLE + trend + solar flux</text>
+<path d="M380 64 L380 92" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="230" y="92" width="300" height="44" rx="8" fill="#10252a" stroke="#62b7c8" stroke-width="1.2"/>
+<text x="380.0" y="110.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#62b7c8">1 · High-apogee /</text>
+<text x="380" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#62b7c8">low-perigee geometry?</text>
+<path d="M530 114 L590 114" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="560" y="106" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" fill="#8a8f99">yes</text>
+<rect x="590" y="80" width="140" height="68" rx="8" fill="#101216" stroke="#2a2e35" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="660.0" y="98.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Defer decay</text>
+<text x="660" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">classification</text>
+<text x="660" y="133" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">Recheck next TLE</text>
+<path d="M380 136 L380 168" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="388" y="156" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" fill="#8a8f99">no</text>
+<rect x="230" y="168" width="300" height="40" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="380.0" y="193.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">2 · Pick a lane by perigee and trend</text>
+<path d="M380 208 L380 224 M220 224 L680 224" fill="none" stroke="#6b727d" stroke-width="1.4"/>
+<path d="M220 224 L220 252" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M440 224 L440 252" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M680 224 L680 252" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="30" y="242" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#8a8f99">LOW PERIGEE</text>
+<text x="270" y="242" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#8a8f99">STANDARD ALTITUDE</text>
+<text x="510" y="242" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#8a8f99">NO USABLE TREND</text>
+<rect x="30" y="252" width="220" height="56" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="140.0" y="277.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Raising or maneuvering?</text>
+<text x="140.0" y="295.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">yes → stable</text>
+<path d="M140 308 L140 336" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="148" y="327" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" fill="#8a8f99">no</text>
+<rect x="30" y="336" width="220" height="70" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="140.0" y="361.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Take the more urgent of</text>
+<text x="140.0" y="379.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">altitude estimate</text>
+<text x="140.0" y="394.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">and trend estimate</text>
+<rect x="270" y="252" width="220" height="56" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="380.0" y="277.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Payload without</text>
+<text x="380.0" y="295.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">3-signal agreement? → stable</text>
+<path d="M380 308 L380 336" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="388" y="327" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" fill="#8a8f99">no</text>
+<rect x="270" y="336" width="220" height="70" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="380.0" y="361.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Use the trend</text>
+<text x="380.0" y="379.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">evidence beats the</text>
+<text x="380.0" y="394.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">single-epoch screen</text>
+<rect x="510" y="252" width="220" height="56" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="620.0" y="277.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">Debris or payload?</text>
+<text x="620.0" y="295.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">debris → single-epoch screen</text>
+<path d="M620 308 L620 336" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="628" y="327" text-anchor="start" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" fill="#8a8f99">payload</text>
+<rect x="510" y="336" width="220" height="70" rx="8" fill="#101216" stroke="#2a2e35" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="620.0" y="361.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">insufficient_data</text>
+<text x="620.0" y="379.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">lack of evidence is not</text>
+<text x="620.0" y="394.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">evidence of stability</text>
+<path d="M140 406 L140 440 L380 440" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M380 406 L380 440" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M620 406 L620 440 L380 440 L380 452" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="230" y="452" width="300" height="52" rx="8" fill="#10252a" stroke="#62b7c8" stroke-width="1.2"/>
+<text x="380.0" y="475.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#62b7c8">3 · Confidence ceiling</text>
+<text x="380.0" y="493.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">low confidence cannot show a critical tier</text>
+<path d="M380 504 L380 528" fill="none" stroke="#6b727d" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="230" y="528" width="300" height="52" rx="8" fill="#14171b" stroke="#343a43" stroke-width="1.2"/>
+<text x="380.0" y="551.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#edeef0">ReentryRisk</text>
+<text x="380.0" y="569.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">tier · days left · confidence · source</text>
+<path d="M530 554 L590 554" fill="none" stroke="#62b7c8" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<rect x="590" y="528" width="140" height="52" rx="8" fill="#101216" stroke="#2a2e35" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="660.0" y="544.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#edeef0">TIP message</text>
+<text x="660.0" y="562.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">shown beside it,</text>
+<text x="660.0" y="577.0" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#8a8f99">never overrides</text></svg>

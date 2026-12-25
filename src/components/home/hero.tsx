@@ -8,7 +8,10 @@ import { site } from "@/content/site";
 
 export function Hero() {
   return (
-    <section data-field-host className="relative isolate max-h-[580px] overflow-hidden">
+    <section
+      data-field-host
+      className="relative isolate max-h-[580px] overflow-hidden select-none"
+    >
       <HeroBackdrop />
 
       <Container className="flex min-h-[min(calc(100svh-6rem),820px)] items-center py-24">

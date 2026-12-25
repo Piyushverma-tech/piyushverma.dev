@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="568" viewBox="0 0 760 568" role="img" aria-labelledby="t d"><title id="t">Codebin architecture</title><desc id="d">React Context connects Ace and the snippet list. Next.js routes handle MongoDB reads and writes, Clerk user creation events and Gemini requests.</desc><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#a78bfa"/></marker></defs>
+<rect x="0" y="0" width="760" height="568" rx="16" fill="#1a1b1c" stroke="none"/>
+<rect x="24" y="22" width="34" height="34" rx="10" fill="#8b5cf6" stroke="none"/>
+<path d="M35 34l-5 5 5 5m12-10 5 5-5 5m-4-13-4 16" stroke="white" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/>
+<text x="70" y="45" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#fafafa" text-anchor="start">Codebin architecture</text>
+<text x="735" y="44" font-family="Consolas, monospace" font-weight="600" font-size="12" fill="#c4b5fd" text-anchor="end">CODEBIN  /  03</text>
+<rect x="24" y="78" width="712" height="130" rx="12" fill="#212121" stroke="#39393c"/>
+<text x="40" y="104" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">BROWSER   /   NEXT.JS + REACT</text>
+<rect x="24" y="252" width="712" height="130" rx="12" fill="#212121" stroke="#39393c"/>
+<text x="40" y="278" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">SERVER   /   NEXT.JS ROUTE HANDLERS</text>
+<rect x="40" y="120" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
+<text x="52" y="148" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Clerk</text>
+<text x="52" y="171" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Sign-in and user identity</text>
+<rect x="40" y="294" width="216" height="70" rx="9" fill="#302642" stroke="#67508d"/>
+<text x="52" y="322" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#c4b5fd" text-anchor="start">/api/webhooks</text>
+<text x="52" y="345" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Verify user.created via Svix</text>
+<path d="M148 190V250" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M148 364V408" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="272" y="120" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
+<text x="284" y="148" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">React Context</text>
+<text x="284" y="171" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Snippets, tags and filters</text>
+<rect x="272" y="294" width="216" height="70" rx="9" fill="#302642" stroke="#67508d"/>
+<text x="284" y="322" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#c4b5fd" text-anchor="start">/api/snippets · /api/tags</text>
+<text x="284" y="345" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Read and write documents</text>
+<path d="M380 190V250" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M380 364V408" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="504" y="120" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
+<text x="516" y="148" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Ace editor</text>
+<text x="516" y="171" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Source and AI actions</text>
+<rect x="504" y="294" width="216" height="70" rx="9" fill="#302642" stroke="#67508d"/>
+<text x="516" y="322" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#c4b5fd" text-anchor="start">Gemini API routes</text>
+<text x="516" y="345" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Generation and analysis</text>
+<path d="M612 190V250" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M612 364V408" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="159" y="234" font-family="Arial, sans-serif" font-weight="400" font-size="11.5" fill="#c2c2cb" text-anchor="start">Signed event</text>
+<text x="391" y="234" font-family="Arial, sans-serif" font-weight="400" font-size="11.5" fill="#c2c2cb" text-anchor="start">Library requests</text>
+<text x="623" y="234" font-family="Arial, sans-serif" font-weight="400" font-size="11.5" fill="#c2c2cb" text-anchor="start">AI requests</text>
+<rect x="24" y="410" width="472" height="145" rx="12" fill="#212121" stroke="#39393c"/>
+<text x="40" y="441" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">MONGOOSE   /   MONGODB</text>
+<rect x="500" y="410" width="236" height="145" rx="12" fill="#212121" stroke="#39393c"/>
+<text x="516" y="441" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">MODEL API</text>
+<rect x="40" y="468" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
+<text x="52" y="496" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">User model</text>
+<text x="52" y="519" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Local account record</text>
+<rect x="272" y="468" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
+<text x="284" y="496" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Snippet and Tag models</text>
+<text x="284" y="519" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Library and tag catalog</text>
+<rect x="504" y="468" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
+<text x="516" y="496" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Gemini</text>
+<text x="516" y="519" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Code and estimates</text>
+</svg>

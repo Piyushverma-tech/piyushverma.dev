@@ -1,0 +1,120 @@
+**Role:** Full-stack Engineer. I designed and built Codebin.
+
+**Stack:** Next.js 16, React 19, TypeScript, React Context, Ace, Tailwind CSS, MongoDB (Mongoose), Clerk, Gemini.
+
+## At a glance
+
+- **A personal code snippet library.** Write a snippet in the editor or generate one from a prompt. Both show up in the same collection with a title, description, language and tags.
+- **Search and filtering run in the browser.** Once the snippets load, switching between Favorites and Trash, typing a query and combining tags make no further requests.
+- **One editor for 15 language options.** Changing the language on an existing snippet lets you correct its label or ask AI to convert the code in single click.
+- **48 filter combinations checked.** The filtering function returned the expected snippets in all 48 cases across three views, four queries and four tag selections.
+
+## Problem
+
+Suppose I need the retry logic from an old API client. I remember writing two versions, one in JavaScript and one in Python. I remember what the function did, but I can't recall its name or which project I saved it in.
+
+Saving the code solves half of that problem. I still need enough context to find the right version, understand it and adapt it to the next project. Generating code in a separate chat leaves me with the same work every time I want to keep an answer.
+
+## My role
+
+I built the snippet editor, the search and tagging workflow, the MongoDB schemas and API routes. I also integrated Clerk for sign-in and Gemini for code generation, modification, conversion and analysis.
+
+## Approach
+
+1. **Give every snippet the same structure.** Whether I paste a function or generate it, I want to find it later using the same search box and tags.
+2. **Keep editing local.** Update the editor as I type and group successive changes into a single write after a pause.
+3. **Use what I remember about the code.** A partial title or tag gets me close. Selecting multiple tags narrows the results to snippets that have all of them.
+
+## Implementation
+
+### 1. Editing and autosave
+
+A new snippet starts with a temporary UUID in the browser. That gives the editor an identifier to work with before MongoDB has a document for it.
+
+This matters on the first save. Checking for an ID alone would treat the draft as an existing document. I pass an explicit `isNewNote` flag to `saveNoteInDB`. For a new snippet, it drops the temporary ID from the request, sends a `POST` to `/api/snippets` and takes the MongoDB ID from the response.
+
+For subsequent edits, I debounce the save by one second. A `PUT` sends the edited fields with the snippet ID in the query string. Mongoose runs the schema validators and returns the updated document. I use that response to update both the open editor and the matching card in the collection.
+
+### 2. From a prompt to a searchable snippet
+
+I ask Gemini for the code, a title, a short description and three suggested tags covering the language, the operation and the broader topic. The generation route strips Markdown fences, parses the JSON and checks for a title, description and code before returning it to the editor.
+
+The editor matches suggested tags against the user's existing tags, ignoring case. If I already have a tag called `API`, a suggestion of `api` reuses it. Missing tags are created in parallel. Each failed request returns `null`, which I filter out before saving the snippet with the remaining tags.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/codebin/generation-flow.svg"
+      alt="The editor submits a prompt to Gemini through Next.js. The route checks the response. The browser reuses or creates tags before saving the snippet."
+      width={760}
+      height={604}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    One example with two existing tags and one new tag. A failed tag write still lets the
+    snippet save.
+  </figcaption>
+</figure>
+
+Modifying a snippet follows a shorter path. The modification dialog passes the returned code to the same change handler Ace uses for manual edits. The snippet keeps its title, description and tags.
+
+### 3. Finding the right version
+
+I load snippets and tags into React Context. The list applies the sidebar view first, then a case-insensitive substring search across titles and tag names. For selected tags, I use `every` over the selection and `some` over the snippet's tags.
+
+That distinction matters when I select `JavaScript` and `API`. A Python API client matches the search term `API`, but it drops out of the selection because it lacks the JavaScript tag.
+
+## Result
+
+I checked the filtering function from `AllNotesSection` in isolation against six sample snippets. Four shared the title “Retry fetch”. They differed in language tags, favorite status and whether they were in Trash.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/codebin/snippet-filters.svg"
+      alt="Six sample snippets narrow to three favorites, two title matches for retry and one snippet tagged with both JavaScript and API."
+      width={760}
+      height={464}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    From six snippets to one. Three are active favorites, two match “retry” and only one
+    has both tags.
+  </figcaption>
+</figure>
+
+**All 48 combinations returned the expected snippet IDs.** I ran each of the three views against four queries (empty, mixed-case title, mixed-case tag and no match) and four tag selections (All, JavaScript, API and both tags). The check covers the filter logic in memory. It doesn't exercise the UI or database.
+
+## Architecture
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/codebin/architecture.svg"
+      alt="React Context connects Ace and the snippet list. Next.js routes handle MongoDB reads and writes, Clerk user creation events and Gemini requests."
+      width={760}
+      height={568}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    Request paths through the app. The Clerk webhook runs separately from snippet reads
+    and writes.
+  </figcaption>
+</figure>
+
+Clerk handles sign-in. A separate Svix-verified webhook creates a local user record on `user.created`. The editor calls the snippet and tag routes for persistence. Only the generation and analysis routes call Gemini, so opening, searching and manually editing the library work independently of the model.
+
+## Decisions
+
+1. **Embed tags on each snippet.** I keep a separate tag collection for the picker and store the assigned tag names on the snippet itself. The list can render and filter a card as soon as the snippet arrives, even if the picker is still loading.
+2. **Make conversion optional.** If I paste Python into an editor set to JavaScript, the code is already correct. Declining conversion changes the language label and keeps the source intact. Accepting it replaces the code with the converted version.
+3. **Separate analysis from editing.** I send code to `/api/analyze-code` on request. The Big-O and optimization estimates come from Gemini. Codebin doesn't execute or benchmark the snippet.
+
+## Trade-offs
+
+1. **The full collection travels to the browser.** Local filters avoid a request per keystroke, but the initial response includes the code for every snippet. For larger libraries I'd page through metadata and fetch the source when a snippet opens.
+2. **Autosave has a pending window.** The editor cancels a pending debounced save on unmount. An edit made just before leaving can be lost. I'd flush pending changes before switching snippets and track outstanding writes by ID.
+3. **Ownership checks need to move into the API.** The read route takes a Clerk ID from the client. Updates and deletes match on snippet ID alone. Before storing sensitive code, I'd derive the user ID from the server session and include it in every snippet and tag query.

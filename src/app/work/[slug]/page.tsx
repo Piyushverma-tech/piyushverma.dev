@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Chip } from "@/components/ui/chip";
 import { getProject, projects } from "@/content/projects";
 import { buildMetadata } from "@/lib/seo";
+import { cn } from "@/lib/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 // Every case study is known at build time; anything else is a 404.
 export const dynamicParams = false;
@@ -36,7 +38,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
   const { default: Content } = await import(`@/content/case-studies/${slug}.mdx`);
 
   return (
-    <Container className="py-16 sm:py-24">
+    <Container className="py-16">
       <article className="mx-auto max-w-[44rem]">
         <Link
           href="/#work"
@@ -46,7 +48,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
           Selected work
         </Link>
 
-        <header className="mt-10">
+        <header className="my-10">
           <div className="flex flex-wrap items-center gap-3">
             <Chip>{project.discipline === "design" ? "Design" : "Development"}</Chip>
             <Chip>{project.period}</Chip>
@@ -56,8 +58,22 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
           </h1>
           <p className="text-fg-muted mt-5 text-lg leading-relaxed">{project.outcome}</p>
         </header>
+        <div className="flex flex-wrap gap-4">
+          <Link
+            href={project.githubUrl ?? "#"}
+            className={cn(buttonVariants({ variant: "secondary" }))}
+          >
+            View source code <ArrowUpRight aria-hidden className="size-3.5" />
+          </Link>
+          <Link
+            href={project.liveUrl ?? "#"}
+            className={cn(buttonVariants({ variant: "secondary" }))}
+          >
+            View live preview <ArrowUpRight aria-hidden className="size-3.5" />
+          </Link>
+        </div>
 
-        <div className="prose prose-invert prose-headings:tracking-tight mt-14 max-w-none">
+        <div className="prose prose-invert prose-headings:tracking-tight prose-headings:text-fg prose-strong:text-fg mt-14 max-w-none">
           <Content />
         </div>
       </article>

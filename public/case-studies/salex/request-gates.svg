@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 630" width="760" height="630" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">Request gates for deal create, update and delete</title>
+  <desc id="d">All requests pass Clerk middleware, user resolution and organization context. POST then takes a create branch: an entitlement gate for organizations, owner and tenant taken from the session, and a 201. PUT and DELETE take a change branch: PUT has an explicit 403 when a member's request names another owner, both build a scoped query, and a miss returns 404 whether the deal is missing or outside the caller's scope.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;fill:#e6ebf7}
+      .title{font-size:15px;font-weight:700}
+      .sub{font-size:11px;fill:#7f8fb0}
+      .h{font-size:10.5px;font-weight:700;letter-spacing:.09em;fill:#5b9bff}
+      .n{font-size:12px;font-weight:600}
+      .d{font-size:10.5px;fill:#8fa0c2}
+      .mono{font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:10.5px;fill:#a9c4ff}
+      .panel{fill:#0a1226;stroke:#1d2a4a}
+      .chip{fill:#0f1a38;stroke:#2a3d6b}
+      .hot{fill:#0e2147;stroke:#3b82f6}
+      .vio{fill:#1a1236;stroke:#8b5cf6}
+      .grn{fill:#0b2a22;stroke:#10b981}
+      .amb{fill:#2b2008;stroke:#f59e0b}
+      .bad{fill:#2c1117;stroke:#ef4444}
+      .ln{stroke:#4b6bb0;stroke-width:1.6;fill:none}
+      .rl{stroke:#ef4444;stroke-width:1.4;fill:none;stroke-dasharray:4 3}
+    </style>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#101b36"/></pattern>
+    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8fd6"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ef4444"/></marker>
+  </defs>
+
+  <rect width="760" height="630" rx="18" fill="#060b1a"/>
+  <rect width="760" height="630" rx="18" fill="url(#dots)"/>
+  <rect x="0.5" y="0.5" width="759" height="629" rx="18" fill="none" stroke="#1b2744"/>
+  <rect x="30" y="0" width="120" height="3" rx="1.5" fill="url(#bar)"/>
+  <text x="30" y="38" class="title">Request gates · create, update, delete</text>
+
+  <!-- entry -->
+  <rect x="230" y="56" width="300" height="36" rx="10" class="vio"/>
+  <text x="380" y="72" text-anchor="middle" class="mono" style="fill:#d6c8ff">/api/sales-data</text>
+  <text x="380" y="85" text-anchor="middle" class="d" style="font-size:9.5px">POST creates · PUT updates · DELETE removes</text>
+
+  <path d="M380 92V110" class="ln" marker-end="url(#a)"/>
+  <rect x="230" y="110" width="300" height="40" rx="10" class="hot"/>
+  <text x="246" y="127" class="n">1 · Clerk middleware</text><text x="246" y="141" class="d">valid session?</text>
+  <path d="M530 130H560" class="rl" marker-end="url(#r)"/>
+  <rect x="560" y="116" width="170" height="28" rx="8" class="bad"/><text x="645" y="134" text-anchor="middle" class="d" style="fill:#ffb4b4">redirect to /sign-in</text>
+
+  <path d="M380 150V168" class="ln" marker-end="url(#a)"/>
+  <rect x="230" y="168" width="300" height="40" rx="10" class="hot"/>
+  <text x="246" y="185" class="n">2 · currentUser()</text><text x="246" y="199" class="d">user resolved server-side?</text>
+  <path d="M530 188H560" class="rl" marker-end="url(#r)"/>
+  <rect x="560" y="174" width="170" height="28" rx="8" class="bad"/><text x="645" y="192" text-anchor="middle" class="d" style="fill:#ffb4b4">401 Unauthorized</text>
+
+  <path d="M380 208V226" class="ln" marker-end="url(#a)"/>
+  <rect x="230" y="226" width="300" height="40" rx="10" class="hot"/>
+  <text x="246" y="243" class="n">3 · auth()</text><text x="246" y="257" class="d">read orgId and orgRole from the session</text>
+
+  <!-- split by method -->
+  <path d="M380 266V288" class="ln"/>
+  <path d="M195 288H565" class="ln"/>
+  <path d="M195 288V306" class="ln" marker-end="url(#a)"/>
+  <path d="M565 288V306" class="ln" marker-end="url(#a)"/>
+  <text x="187" y="282" text-anchor="end" class="d">POST</text>
+  <text x="573" y="282" class="d">PUT or DELETE</text>
+
+  <!-- POST panel -->
+  <rect x="30" y="306" width="330" height="298" rx="12" class="panel"/>
+  <text x="46" y="328" class="h">POST · CREATE A DEAL</text>
+
+  <rect x="46" y="340" width="298" height="74" rx="9" class="vio"/>
+  <text x="58" y="357" class="n">Entitlement gate · organization only</text>
+  <text x="58" y="375" class="d">deal count is below the plan limit</text>
+  <text x="58" y="390" class="d">status is active or trialing</text>
+  <rect x="282" y="376" width="48" height="18" rx="9" class="bad"/><text x="306" y="389" text-anchor="middle" class="d" style="fill:#ffb4b4;font-size:10px">403</text>
+  <path d="M195 414V426" class="ln" marker-end="url(#a)"/>
+
+  <rect x="46" y="426" width="298" height="36" rx="9" class="chip"/>
+  <text x="58" y="443" class="n">Personal workspace skips this gate</text>
+  <text x="58" y="456" class="d">no organization, so no plan to check</text>
+  <path d="M195 462V474" class="ln" marker-end="url(#a)"/>
+
+  <rect x="46" y="474" width="298" height="62" rx="9" class="chip"/>
+  <text x="58" y="491" class="n">Owner and tenant come from the session</text>
+  <text x="58" y="508" class="mono">clerkUserId = user.id</text>
+  <text x="58" y="523" class="mono">organizationId = orgId (omitted if personal)</text>
+  <path d="M195 536V546" class="ln" marker-end="url(#a)"/>
+
+  <rect x="46" y="546" width="298" height="48" rx="9" class="grn"/>
+  <text x="58" y="564" class="n">Sale.create(saleData) → 201</text>
+  <text x="58" y="581" class="d">returned with getters on, so fields decrypt</text>
+
+  <!-- PUT / DELETE panel -->
+  <rect x="400" y="306" width="330" height="298" rx="12" class="panel"/>
+  <text x="416" y="328" class="h">PUT · DELETE · CHANGE A DEAL</text>
+
+  <rect x="416" y="340" width="298" height="54" rx="9" class="vio"/>
+  <text x="428" y="357" class="n">PUT only · explicit owner check</text>
+  <text x="428" y="373" class="d">member in an organization, and the</text>
+  <text x="428" y="385" class="d">owner id in the request ≠ session user</text>
+  <rect x="654" y="360" width="48" height="18" rx="9" class="bad"/><text x="678" y="373" text-anchor="middle" class="d" style="fill:#ffb4b4;font-size:10px">403</text>
+  <path d="M565 394V406" class="ln" marker-end="url(#a)"/>
+
+  <rect x="416" y="406" width="298" height="78" rx="9" class="chip"/>
+  <text x="428" y="423" class="n">Query scope, always starting with _id</text>
+  <text x="428" y="441" class="d">personal</text><text x="490" y="441" class="mono">clerkUserId = me, no organizationId</text>
+  <text x="428" y="456" class="d">admin</text><text x="490" y="456" class="mono">organizationId = orgId</text>
+  <text x="428" y="471" class="d">member</text><text x="490" y="471" class="mono">organizationId, clerkUserId = me</text>
+  <path d="M565 484V496" class="ln" marker-end="url(#a)"/>
+
+  <rect x="416" y="496" width="298" height="40" rx="9" class="hot"/>
+  <text x="428" y="513" class="mono">findOneAndUpdate(query)   · PUT</text>
+  <text x="428" y="528" class="mono">findOneAndDelete(query)   · DELETE</text>
+  <path d="M490 536V546M640 536V546" class="ln" marker-end="url(#a)"/>
+
+  <rect x="416" y="546" width="143" height="48" rx="9" class="grn"/>
+  <text x="428" y="564" class="n">found → 200</text>
+  <text x="428" y="581" class="d">deal or delete message</text>
+  <rect x="571" y="546" width="143" height="48" rx="9" class="amb"/>
+  <text x="583" y="564" class="n">null → 404</text>
+  <text x="583" y="581" class="d">missing or out of scope</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozNDI5NDJiNC00OGIyLTQ0MjYtOWRkYS01ZDFhNDNiZTExMGMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaN04b7lK4qERkew8HwlgfLAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo1YWZlM2NkZS00MTcxLTQ1MWMtYmRlZi1iNzgwNDQ0OGI2OTVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoP2JX0VEll0bJ1oImiA/JSAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg6xiCZuVHk9Sx7lvyp1Njr7duJYunNFuoVE1Sp7ZoOKukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaB2nrHP6TIn/sPzSQdd/K2oAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDClCGnY7kBy4QGdJjIpJwRlnekA5Mb2BEAfUUlnA12pZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR7cZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM0Mjk0MmI0LTQ4YjItNDQyNi05ZGRhLTVkMWE0M2JlMTEwYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJjYmNjNmNiLWRkNzEtNGRjMC1hOWYyLTkzZDFkZWJjMmZmNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDrGIJm5UeT1LHuW/KnU2Ovt24li6c0W6hUTVKntmg4q6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggRCHqDahBpy9zX9W2pzLXwX6z8KQqgcBb4Jc+4+HPpD6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggEGHqHp+1OSjPBdL+lEcB9bn9UJfLZDeCV9OXQ22D0mR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFdrUw34R1P3fByE2caxvHkVUNHv+/e0M0ndlUr3LFHATFfDPkID54s3cSL5NrGju2ivQ1mB5BzKq6F55s7hXv8=</c2pa:manifest></metadata></svg>

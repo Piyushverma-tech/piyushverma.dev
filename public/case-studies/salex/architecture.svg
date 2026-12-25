@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">SaleX system architecture</title>
+  <desc id="d">A Next.js browser app passes through Clerk middleware to eleven route handlers. The handlers read and write MongoDB, call Clerk and Razorpay, and send only aggregates to Gemini. Clerk pushes membership events back through a signed webhook.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;fill:#e6ebf7}
+      .title{font-size:15px;font-weight:700}
+      .sub{font-size:11px;fill:#7f8fb0}
+      .h{font-size:10.5px;font-weight:700;letter-spacing:.09em;fill:#5b9bff}
+      .n{font-size:12.5px;font-weight:600}
+      .d{font-size:10.5px;fill:#8fa0c2}
+      .mono{font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:10.5px;fill:#a9c4ff}
+      .panel{fill:#0a1226;stroke:#1d2a4a}
+      .chip{fill:#0f1a38;stroke:#2a3d6b}
+      .hot{fill:#0e2147;stroke:#3b82f6}
+      .vio{fill:#1a1236;stroke:#8b5cf6}
+      .grn{fill:#0b2a22;stroke:#10b981}
+      .ln{stroke:#4b6bb0;stroke-width:1.6;fill:none}
+      .dash{stroke-dasharray:5 4}
+    </style>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#101b36"/></pattern>
+    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f8fd6"/></marker>
+  </defs>
+
+  <rect width="760" height="640" rx="18" fill="#060b1a"/>
+  <rect width="760" height="640" rx="18" fill="url(#dots)"/>
+  <rect x="0.5" y="0.5" width="759" height="639" rx="18" fill="none" stroke="#1b2744"/>
+  <rect x="30" y="0" width="120" height="3" rx="1.5" fill="url(#bar)"/>
+  <text x="30" y="38" class="title">SaleX · system architecture</text>
+
+  <!-- Browser -->
+  <rect x="30" y="58" width="700" height="104" rx="12" class="panel"/>
+  <text x="46" y="80" class="h">BROWSER · NEXT.JS 16 APP ROUTER · REACT 19</text>
+  <g>
+    <rect x="45"  y="94" width="126" height="54" rx="9" class="chip"/><text x="108" y="116" text-anchor="middle" class="n">Dashboard</text><text x="108" y="133" text-anchor="middle" class="d">TanStack Table</text>
+    <rect x="181" y="94" width="126" height="54" rx="9" class="chip"/><text x="244" y="116" text-anchor="middle" class="n">Trend charts</text><text x="244" y="133" text-anchor="middle" class="d">Recharts</text>
+    <rect x="317" y="94" width="126" height="54" rx="9" class="chip"/><text x="380" y="116" text-anchor="middle" class="n">Deal dialog</text><text x="380" y="133" text-anchor="middle" class="d">RHF + Zod</text>
+    <rect x="453" y="94" width="126" height="54" rx="9" class="chip"/><text x="516" y="116" text-anchor="middle" class="n">State</text><text x="516" y="133" text-anchor="middle" class="d">Zustand stores</text>
+    <rect x="589" y="94" width="126" height="54" rx="9" class="vio"/><text x="652" y="116" text-anchor="middle" class="n">Billing</text><text x="652" y="133" text-anchor="middle" class="d">Razorpay Checkout</text>
+  </g>
+
+  <path d="M380 162V186" class="ln" marker-end="url(#a)"/>
+  <rect x="30" y="186" width="700" height="34" rx="10" class="hot"/>
+  <text x="46" y="207" class="n" style="font-size:12px">Clerk middleware</text>
+  <text x="170" y="207" class="d" style="font-size:11px">/dashboard needs a session, otherwise redirect to /sign-in</text>
+
+  <path d="M260 220V246" class="ln" marker-end="url(#a)"/>
+
+  <!-- Handlers -->
+  <rect x="30" y="246" width="460" height="200" rx="12" class="panel"/>
+  <text x="46" y="268" class="h">ROUTE HANDLERS · 11 ENDPOINTS</text>
+  <g>
+    <rect x="46"  y="280" width="208" height="36" rx="8" class="chip"/><text x="58" y="295" class="n" style="font-size:12px">sales-data</text><text x="58" y="309" class="d">CRUD · count · migration</text>
+    <rect x="264" y="280" width="210" height="36" rx="8" class="chip"/><text x="276" y="295" class="n" style="font-size:12px">sales-persons</text><text x="276" y="309" class="d">team list · limits · sync-members</text>
+    <rect x="46"  y="322" width="208" height="36" rx="8" class="chip"/><text x="58" y="337" class="n" style="font-size:12px">salespeople/sync</text><text x="58" y="351" class="d">admin-only Clerk reconcile</text>
+    <rect x="264" y="322" width="210" height="36" rx="8" class="chip"/><text x="276" y="337" class="n" style="font-size:12px">webhooks</text><text x="276" y="351" class="d">Svix-verified Clerk events</text>
+    <rect x="46"  y="364" width="208" height="36" rx="8" class="vio"/><text x="58" y="379" class="n" style="font-size:12px">subscriptions</text><text x="58" y="393" class="d">state · create order · verify</text>
+    <rect x="264" y="364" width="210" height="36" rx="8" class="vio"/><text x="276" y="379" class="n" style="font-size:12px">ai/advanced-analytics</text><text x="276" y="393" class="d">aggregate · cache · Gemini</text>
+  </g>
+  <rect x="46" y="410" width="428" height="24" rx="7" fill="none" stroke="#2a3d6b" class="dash"/>
+  <text x="260" y="426" text-anchor="middle" class="mono">shared: encryption · plan constants · plan utils · razorpay</text>
+
+  <!-- External services -->
+  <path d="M490 268H520" class="ln" marker-end="url(#a)"/>
+  <path d="M520 290H490" class="ln dash" marker-end="url(#a)"/>
+  <path d="M490 354H520" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path d="M490 422H520" class="ln" marker-end="url(#a)"/>
+
+  <rect x="520" y="246" width="210" height="64" rx="12" class="hot"/>
+  <text x="536" y="272" class="n" style="font-size:13.5px">Clerk</text>
+  <text x="536" y="290" class="d">sessions · organizations · roles</text>
+  <rect x="520" y="322" width="210" height="64" rx="12" class="vio"/>
+  <text x="536" y="348" class="n" style="font-size:13.5px">Razorpay</text>
+  <text x="536" y="366" class="d">orders · Checkout · test mode</text>
+  <rect x="520" y="398" width="210" height="48" rx="12" class="grn"/>
+  <text x="536" y="419" class="n" style="font-size:13.5px">Gemini</text>
+  <text x="536" y="435" class="d">aggregates in, JSON out</text>
+
+  <!-- Mongo -->
+  <path d="M260 446V478" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <rect x="30" y="478" width="700" height="122" rx="12" class="panel"/>
+  <text x="46" y="500" class="h">MONGODB · MONGOOSE MODELS</text>
+  <g>
+    <rect x="43"  y="512" width="104" height="58" rx="9" class="hot"/><text x="95"  y="534" text-anchor="middle" class="n">sales</text><text x="95"  y="551" text-anchor="middle" class="d">5 fields encrypted</text>
+    <rect x="157" y="512" width="104" height="58" rx="9" class="chip"/><text x="209" y="534" text-anchor="middle" class="n">salespersons</text><text x="209" y="551" text-anchor="middle" class="d">synced from Clerk</text>
+    <rect x="271" y="512" width="104" height="58" rx="9" class="chip"/><text x="323" y="534" text-anchor="middle" class="n">subscriptions</text><text x="323" y="551" text-anchor="middle" class="d">one per org</text>
+    <rect x="385" y="512" width="104" height="58" rx="9" class="chip"/><text x="437" y="534" text-anchor="middle" class="n">payments</text><text x="437" y="551" text-anchor="middle" class="d">order ledger</text>
+    <rect x="499" y="512" width="104" height="58" rx="9" class="chip"/><text x="551" y="534" text-anchor="middle" class="n">organizations</text><text x="551" y="551" text-anchor="middle" class="d">from webhook</text>
+    <rect x="613" y="512" width="104" height="58" rx="9" class="chip"/><text x="665" y="534" text-anchor="middle" class="n">users</text><text x="665" y="551" text-anchor="middle" class="d">from webhook</text>
+  </g>
+  <text x="46" y="590" class="d">Tenant key is the Clerk organizationId on every row. Plans and payments stay queryable; only deal data is encrypted.</text>
+
+  <!-- Legend -->
+  <path d="M30 624H56" class="ln" marker-end="url(#a)"/><text x="64" y="628" class="sub">request</text>
+  <path d="M128 624H154" class="ln dash" marker-end="url(#a)"/><text x="162" y="628" class="sub">pushed by provider</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0NjdiODY0YS02MzBiLTQzMDAtOGJlMC1mNThlZTRmNGRkNDUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOyyfbUvtZbHfQ3kmjGID4IAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjY2JkMTc5Zi05ZTBiLTQyM2QtOGZlNC01M2Q3NjY2ZjlkOTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoLRk0m71LTR/xxtGZf5Gs3wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggi5qfp/bV5gpkXcprHYU4Hy8zdcF9yNr8FXNqs/8UNrKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaIO/iUlPAjUQd1K6UkkP37kAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMe2N6m+kNtQ28lthPFp/nxdrdfJns84QdHTSveLp3E4ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSBSZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjQ2N2I4NjRhLTYzMGItNDMwMC04YmUwLWY1OGVlNGY0ZGQ0NS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMwYmI0ODM5LTQ1ZjgtNDVhMC1hZTk2LTkxMTBjYmE1MzhjYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCLmp+n9tXmCmRdymsdhTgfLzN1wX3I2vwVc2qz/xQ2sqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggaaurov7301KZTI3Hverf7p+S3+QNhQpkFgfxYXHOXCeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggmF//05UceP0yzMuukgS82W0fKfVUQvakc5n5eL/bBwR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQND2I/vX5VJ7fwrtn9ARHP4ppMsyjQUbRJ7dMtfswWnQEnl4ehCmS4BvmvATkr5nVFlM8OFecmSEcCBe141oJ0Q=</c2pa:manifest></metadata></svg>

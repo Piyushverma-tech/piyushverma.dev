@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">SaleX data flow: encryption and AI analytics</title>
+  <desc id="d">Three lanes. On write, deal fields are encrypted by Mongoose setters before they reach MongoDB. On read, getters decrypt them and the browser sorts, filters and paginates. For analytics, a cheap version check decides between a 304, a cached answer, or decrypting and aggregating in the app, then asking Gemini using aggregates only.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;fill:#e6ebf7}
+      .title{font-size:15px;font-weight:700}
+      .sub{font-size:11px;fill:#7f8fb0}
+      .h{font-size:10.5px;font-weight:700;letter-spacing:.09em;fill:#5b9bff}
+      .n{font-size:12px;font-weight:600}
+      .d{font-size:10px;fill:#8fa0c2}
+      .m{font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:10px;fill:#a9c4ff}
+      .panel{fill:#0a1226;stroke:#1d2a4a}
+      .chip{fill:#0f1a38;stroke:#2a3d6b}
+      .hot{fill:#0e2147;stroke:#3b82f6}
+      .vio{fill:#1a1236;stroke:#8b5cf6}
+      .grn{fill:#0b2a22;stroke:#10b981}
+      .amb{fill:#2b2008;stroke:#f59e0b}
+      .bad{fill:#2c1117;stroke:#ef4444}
+      .ln{stroke:#4b6bb0;stroke-width:1.6;fill:none}
+      .dash{stroke-dasharray:5 4}
+    </style>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#101b36"/></pattern>
+    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f8fd6"/></marker>
+  </defs>
+
+  <rect width="760" height="640" rx="18" fill="#060b1a"/>
+  <rect width="760" height="640" rx="18" fill="url(#dots)"/>
+  <rect x="0.5" y="0.5" width="759" height="639" rx="18" fill="none" stroke="#1b2744"/>
+  <rect x="30" y="0" width="120" height="3" rx="1.5" fill="url(#bar)"/>
+  <text x="30" y="38" class="title">Data flow · encrypted at rest, analysed in the app</text>
+
+  <!-- LANE 1: write -->
+  <rect x="30" y="56" width="700" height="112" rx="12" class="panel"/>
+  <text x="46" y="78" class="h">WRITE · A DEAL IS SAVED</text>
+  <g>
+    <rect x="46"  y="92" width="118" height="62" rx="9" class="chip"/><text x="105" y="114" text-anchor="middle" class="n">Deal dialog</text><text x="105" y="130" text-anchor="middle" class="d">Zod validates</text><text x="105" y="143" text-anchor="middle" class="d">plain values</text>
+    <rect x="186" y="92" width="118" height="62" rx="9" class="chip"/><text x="245" y="114" text-anchor="middle" class="n">POST / PUT</text><text x="245" y="130" text-anchor="middle" class="d">auth + plan gate</text><text x="245" y="143" text-anchor="middle" class="d">(request gates)</text>
+    <rect x="326" y="92" width="150" height="62" rx="9" class="hot"/><text x="401" y="114" text-anchor="middle" class="n">Mongoose setters</text><text x="401" y="130" text-anchor="middle" class="m">encrypt()</text><text x="401" y="143" text-anchor="middle" class="d">AES-256-CBC, fresh IV</text>
+    <rect x="498" y="92" width="216" height="62" rx="9" class="grn"/><text x="606" y="114" text-anchor="middle" class="n">MongoDB</text><text x="606" y="130" text-anchor="middle" class="m">iv(16B) ‖ ciphertext, hex</text><text x="606" y="143" text-anchor="middle" class="d">name, value, date, rep, note</text>
+  </g>
+  <path d="M164 123H184M304 123H324M476 123H496" class="ln" marker-end="url(#a)"/>
+
+  <!-- LANE 2: read -->
+  <rect x="30" y="184" width="700" height="112" rx="12" class="panel"/>
+  <text x="46" y="206" class="h">READ · THE DASHBOARD LOADS</text>
+  <g>
+    <rect x="46"  y="220" width="150" height="62" rx="9" class="grn"/><text x="121" y="242" text-anchor="middle" class="n">MongoDB</text><text x="121" y="258" text-anchor="middle" class="d">scoped find()</text><text x="121" y="271" text-anchor="middle" class="d">by org or owner</text>
+    <rect x="218" y="220" width="150" height="62" rx="9" class="hot"/><text x="293" y="242" text-anchor="middle" class="n">Mongoose getters</text><text x="293" y="258" text-anchor="middle" class="m">decrypt()</text><text x="293" y="271" text-anchor="middle" class="d">5 fields per deal</text>
+    <rect x="390" y="220" width="130" height="62" rx="9" class="chip"/><text x="455" y="242" text-anchor="middle" class="n">GET /sales-data</text><text x="455" y="258" text-anchor="middle" class="d">one JSON array</text><text x="455" y="271" text-anchor="middle" class="d">no pagination</text>
+    <rect x="542" y="220" width="172" height="62" rx="9" class="chip"/><text x="628" y="242" text-anchor="middle" class="n">Zustand + TanStack</text><text x="628" y="258" text-anchor="middle" class="d">sort, filter, paginate</text><text x="628" y="271" text-anchor="middle" class="d">in the browser</text>
+  </g>
+  <path d="M196 251H216M368 251H388M520 251H540" class="ln" marker-end="url(#a)"/>
+
+  <!-- LANE 3: AI -->
+  <rect x="30" y="312" width="700" height="244" rx="12" class="panel"/>
+  <text x="46" y="334" class="h">ANALYTICS · ADVANCED TAB</text>
+  <g>
+    <rect x="46"  y="348" width="124" height="62" rx="9" class="chip"/><text x="108" y="370" text-anchor="middle" class="n">Version check</text><text x="108" y="386" text-anchor="middle" class="m">count : max(updatedAt)</text><text x="108" y="399" text-anchor="middle" class="d">two cheap queries</text>
+    <rect x="190" y="348" width="124" height="62" rx="9" class="amb"/><text x="252" y="370" text-anchor="middle" class="n">Unchanged?</text><text x="252" y="386" text-anchor="middle" class="d">If-None-Match → 304</text><text x="252" y="399" text-anchor="middle" class="d">or in-memory cache</text>
+    <rect x="334" y="348" width="124" height="62" rx="9" class="hot"/><text x="396" y="370" text-anchor="middle" class="n">Decrypt + sum</text><text x="396" y="386" text-anchor="middle" class="d">by status, rep,</text><text x="396" y="399" text-anchor="middle" class="d">last 30 days</text>
+    <rect x="478" y="348" width="124" height="62" rx="9" class="vio"/><text x="540" y="370" text-anchor="middle" class="n">Gemini</text><text x="540" y="386" text-anchor="middle" class="d">aggregates in,</text><text x="540" y="399" text-anchor="middle" class="d">strict JSON out</text>
+    <rect x="622" y="348" width="92" height="62" rx="9" class="grn"/><text x="668" y="370" text-anchor="middle" class="n">Cache</text><text x="668" y="386" text-anchor="middle" class="d">keyed by org</text><text x="668" y="399" text-anchor="middle" class="d">+ version</text>
+  </g>
+  <path d="M170 379H188M314 379H332M458 379H476M602 379H620" class="ln" marker-end="url(#a)"/>
+  <text x="323" y="372" text-anchor="middle" class="d" style="fill:#f5b852;font-size:9.5px">miss</text>
+
+  <!-- hit shortcut -->
+  <path d="M252 410V430H108V440" class="ln dash" marker-end="url(#a)"/>
+  <rect x="46" y="440" width="190" height="34" rx="9" class="grn"/>
+  <text x="141" y="455" text-anchor="middle" class="n" style="font-size:11.5px">Hit → 304 or cached body</text>
+  <text x="141" y="468" text-anchor="middle" class="d">no decrypt, no model call</text>
+
+  <!-- fallback -->
+  <path d="M540 410V440" class="ln" marker-end="url(#a)"/>
+  <rect x="332" y="440" width="382" height="34" rx="9" class="chip"/>
+  <text x="523" y="455" text-anchor="middle" class="n" style="font-size:11.5px">Strip code fences → JSON.parse → normalize</text>
+  <text x="523" y="468" text-anchor="middle" class="d">invalid output or no key: deterministic summary and a 30-day forecast</text>
+
+  <!-- privacy callout -->
+  <rect x="46" y="488" width="668" height="56" rx="10" class="bad"/>
+  <text x="62" y="508" class="n" style="font-size:11.5px;fill:#ffc2c2">Never sent to the model</text>
+  <text x="62" y="524" class="d" style="fill:#e6b4b4">Customer names, notes and individual deal values stay on the server. Gemini sees totals by status, totals by</text>
+  <text x="62" y="537" class="d" style="fill:#e6b4b4">salesperson and a 30-day window, nothing that identifies a customer.</text>
+
+  <!-- footer -->
+  <text x="30" y="586" class="sub">Why the app does the maths: MongoDB cannot sum or sort ciphertext, so every aggregate runs after decrypt.</text>
+  <text x="30" y="604" class="sub">The version check exists to make that expensive path run only when the data actually changed.</text>
+  <path d="M30 624H56" class="ln" marker-end="url(#a)"/><text x="64" y="628" class="sub">data</text>
+  <path d="M104 624H130" class="ln dash" marker-end="url(#a)"/><text x="138" y="628" class="sub">cache hit</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3YzE5YTFlYi01NmUwLTQ1ODUtYTI5Ny1kNGJjMmQ1ZGUzNDQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMP6lCyXtXNPYsW/UHgmt9IAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphOTI2MDQzMS0yZGE2LTQxYjMtOTdhYi0xZTY1NTcxMjZmNjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo/zRscPoF/cDuEmY8cdwrLgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggNj4Qygq8JUxCSwpvIvvX0cfsdlMbmStRDhFxu+Tp7UWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKB2tznikTL+FpFVhUcKCOEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIIJBOt6NT7LL++IZGwjX//gMxd0IvyoVu8CPfvmJ8/7NZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSJDZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjdjMTlhMWViLTU2ZTAtNDU4NS1hMjk3LWQ0YmMyZDVkZTM0NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjkxNTBhZGMyLWI2ZTItNGRiZi1iNmE1LWE0MDU1MmI2NDZhN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA2PhDKCrwlTEJLCm8i+9fRx+x2UxuZK1EOEXG75OntRaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg5brnxkvpVekpK6WO2ZeTC1LA6+A1t2XP5hdSqlcOSE2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggMwAW9UKVvUT0kYG18KPEIPpJu7B6osGVAMAecqFXBfp0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMtqzj+W6G4eVdrdY+54ATpW/lw5+c8PpVBgBqzU2cMKdt1vKuShkQeJYhVrd7OkawZ1fTmOxrf3xNGWY4WjEwM=</c2pa:manifest></metadata></svg>

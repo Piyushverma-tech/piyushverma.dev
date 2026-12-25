@@ -1,0 +1,289 @@
+**Role:** Full-stack Engineer. I designed, built and shipped it solo.
+
+**Stack:** Next.js 16, React 19, TypeScript, MongoDB (Mongoose), Clerk, Razorpay, Gemini, Zustand, TanStack Table, Recharts.
+
+{/* TODO: add the live URL and repo link here once you are happy with the final text. Repo: https://github.com/Piyushverma-tech/sales-management-app */}
+
+<figure style={{ margin: "2rem 0" }}>
+  <img
+    src="/case-studies/salex/dashboard.png"
+    alt="The SaleX dashboard in dark mode. Four KPI cards for total sales, deals in progress, deals won and conversion rate sit above a deal table with priority tabs, sorting and CSV export."
+    width={1530}
+    height={784}
+    style={{ width: "100%", height: "auto", borderRadius: "12px" }}
+  />
+  <figcaption>
+    The dashboard. KPI cards, priority tabs, sortable table, CSV export.
+  </figcaption>
+</figure>
+
+## At a glance
+
+- **A multi-tenant sales CRM for small teams.** Deals, salespeople, trend charts and AI analytics, split between a personal workspace and shared organizations with admin and member roles.
+- **Deal data is encrypted at rest.** Five sensitive fields per deal (customer, value, date, salesperson, note) go through AES-256-CBC with a fresh IV per value.
+- **Encryption and decryption** are handled through Mongoose schema setters and getters, keeping cryptographic operations out of individual route handlers.
+- **Authorization lives inside the query.** A member updating a colleague's deal doesn't hit a permission `if`. The filter simply can't match the row, and the API answers 404.
+- **Plans, limits and billing are enforced on the server.** Trial, Starter, Professional and Enterprise tiers cap deals and team size. Razorpay orders are priced from a server table and confirmed with an HMAC signature check.
+- **Clerk and MongoDB stay in step two ways.** A Svix-verified webhook pushes membership changes and an admin-only reconcile pulls the truth when a webhook is missed.
+- **AI analytics without sending customer data to a model.** The server aggregates after decrypting and sends only totals to Gemini. A version key makes the whole path run only when the data changed.
+- **10,000 deals decrypt in about 330 ms.** Measured on the real schema and getters (see Result). The Professional plan cap is what keeps that bounded.
+- **11 route handlers, 6 models, about 8,600 lines of application TypeScript.** Built over 35 commits between February 2025 and March 2026.
+
+## Foundation
+
+A short glossary, since the rest assumes it.
+
+- **Multi-tenancy** is one deployment serving many customers whose data must never mix. Here a tenant is a Clerk organization, plus a personal workspace for users with no organization.
+- **Clerk organization** is Clerk's team object. A session carries the active `orgId` and the user's `orgRole`, so the server knows the tenant and the role without a database lookup.
+- **Entitlement** is what a plan allows: deal count, team size, which dashboard tabs open. It is checked on the server, never trusted from the UI.
+- **IV (initialization vector)** is random data mixed into each encryption so the same plaintext never produces the same ciphertext. Mine is 16 bytes, stored in front of the ciphertext.
+- **HMAC signature** is a keyed hash. Razorpay signs `order_id|payment_id` with a secret only it and my server hold, so a matching signature proves the payment came from Razorpay.
+- **Svix** is the signing scheme Clerk uses for webhooks. Three headers carry an id, a timestamp and a signature the server verifies before it believes anything.
+- **ETag** is a version tag a client sends back as `If-None-Match`. If it still matches, the server answers 304 with no body.
+
+## Problem
+
+Managing sales through spreadsheets is straightforward for an individual but it becomes increasingly difficult as a team grows. Assigning ownership, tracking deal progress and controlling access to customer information require additional structure. The enterprise CRMs fix it and bring a month of setup and a per-seat price a five-person team can't justify.
+
+I started SaleX to explore how these workflows could be brought into a lightweight CRM for individuals and small teams. Supporting shared workspaces meant building a consistent authorization model, managing sensitive data and connecting subscription plans to what users could access.
+
+### Engineering challenges
+
+1. **Workspace isolation.** A user can work independently in a personal workspace or as part of one or more organizations. Data must not leak between a personal workspace and an organization, or between two organizations.
+2. **Document-level authorization.** Organization admins can modify or delete any deal within their organization, while members can modify or delete only the deals they own. These permissions need to be enforced at the API and database query level.
+3. **Sensitive data protection.** Customer names, deal values, contact dates and sales notes contain sensitive business information. Storing these fields in plaintext would leave them directly exposed if the database were compromised.
+4. **Querying encrypted data.** Sorting and aggregations on encrypted fields require decryption at the application layer, introducing additional processing and memory overhead.
+5. **Billing and entitlement enforcement.** The payment happens in the browser. The server must decide what the user paid for, verify payment details, manage subscription validity and enforce the features and usage limits associated with each plan.
+6. **Identity and membership synchronization.** Clerk manages users, organizations and roles, while MongoDB maintains the membership records required by the application. These records can become inconsistent when webhook events are delayed or missed, requiring a separate reconciliation mechanism.
+7. **AI analytics on sensitive data.** Generating sales insights need processing decrypted deal information. AI model need enough context for meaningful analysis without exposing individual customer records or unnecessary sensitive information.
+
+## My role
+
+Full-stack Engineer. I own the data model, the API, authentication and tenancy, the billing flow, the AI analytics and the dashboard UI.
+
+## Approach
+
+1. **Separate identity management from application data.** I use Clerk as the source of truth for users, organizations and roles. MongoDB maintains the membership records.
+2. **Enforce authorization at the query level.** Database queries include constraints derived from the active workspace, the user's role and deal ownership. An unauthorized update or deletion cannot match the target document, eliminating the need for a separate ownership check after retrieval.
+3. **Centralize encryption at the schema level.** Mongoose setters encrypt sensitive fields before persistence, while getters decrypt them when accessed. Keeping cryptographic operations out of individual route handlers to reduces the risk of inconsistent encryption across API endpoints.
+4. **Avoid redundant analytics computation.** Decrypting everything and calling a model is costly. A lightweight version check decides whether it's needed.
+5. **Provide aggregated data to the AI model.** Decrypts and aggregates deal records on the server before constructing the AI prompt. The model receives summarized metrics grouped by deal status, salesperson and time period, never customer-level records.
+6. **Determine pricing on the server** The client specifies the selected subscription plan and billing cycle. The server calculates the corresponding price from its own plan configuration before creating a Razorpay order.
+7. **Maintain functionality when AI inference fails** If the model is unavailable or returns an invalid response, the analytics endpoint generates a deterministic summary and forecast from the aggregated sales data.
+
+## Implementation
+
+### 1. Auth and tenancy
+
+Clerk middleware protects the /dashboard route. Authenticated API handlers independently resolve the user server-side through `currentUser()` and retrieve the active organization ID and organization role through `auth()`.
+
+The active organization and user role determine the scope of database operations.
+
+- **Personal workspace.** When no orgId is present, the query uses `{ clerkUserId: me, organizationId: { $exists: false } }`, restricting access to records owned by the authenticated user that are not associated with an organization.
+
+- **Organization workspace (admin).** The query uses `{ organizationId }`, allowing administrators to manage deals within their active organization.
+
+- **Organization workspace (member).** The query includes an additional ownership constraint, `{ organizationId, clerkUserId: me }`, when performing operations restricted to the member's own deals.
+
+Authorization is evaluated as part of the database operation by including workspace and ownership constraints directly in database queries, personal and organizational records remain logically isolated within a shared database.
+
+### 2. Data model and field encryption
+
+The data layer consists of six Mongoose models: Sale, SalesPerson, Subscription, Payment, Organization and User.
+
+I implemented `application-layer encryption` for five sensitive fields in the Sale schema: customerName, dealValue, contactDate, salesperson and note. Each field uses a Mongoose setter to encrypt its value before persistence and a getter to decrypt it when accessed.
+
+Encryption uses `AES-256-CBC` with a randomly generated 16-byte `initialization vector (IV)` for each value. The IV and ciphertext are stored together as a hexadecimal string in the format iv ‖ ciphertext. Generating a separate IV for each encryption prevents repeated plaintext values from predictably producing identical ciphertext.
+
+The schema enables getters for both `toObject()` and `toJSON()`, allowing Mongoose documents to be converted into decrypted values before the API returns them. This keeps encryption and decryption logic centralized within the schema rather than distributing it across individual route handlers.
+
+Fields required for database-level queries, including `organizationId`, `clerkUserId`, `status`, `priority` and `timestamps`, remain unencrypted at the application layer. This preserves the ability to perform tenant-scoped queries, ownership checks, filtering and timestamp-based operations without decrypting the dataset.
+
+### 3. Deal CRUD and authorization
+
+Deal mutations follow a common request validation flow that resolves the authenticated user, determines the active workspace and applies the relevant authorization constraints. For deal creation within an organization, the server also checks subscription status and usage limits.
+
+Update and delete operations include workspace and ownership constraints directly in the database query. If no document matches, the API returns a 404 response without distinguishing between a missing document and one outside the user's authorized scope.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/salex/request-gates.svg"
+      alt="Deal mutation flow showing session validation, workspace resolution, subscription checks for organization-level creation, and scoped database queries for update and delete operations."
+      width={760}
+      height={650}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    Request validation, entitlement checks and query-level authorization for deal
+    mutations.
+  </figcaption>
+</figure>
+
+### 4. Team management
+
+Members join and leave through Clerk's organization UI. The app keeps a `SalesPerson` row per member, which feeds the deal dialog's dropdown and the team-size limit.
+
+I implemented two mechanisms to synchronize membership records. A Svix-verified webhook processes membership creation and deletion events. If one is missed, an admin-only reconcile reads Clerk's current membership list and diffs it against the table, adding, updating and removing as needed.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/salex/membership-sync.svg"
+      alt="Two paths into the salespersons table. A signed Clerk webhook pushes membership events. An admin-only reconcile reads Clerk's membership list and diffs it. The table feeds the deal dialog dropdown and the team limit gate."
+      width={760}
+      height={510}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    Event-driven membership synchronization with manual reconciliation against Clerk.
+  </figcaption>
+</figure>
+
+### 5. Plans and billing
+
+Four subscription plans in a central configuration: a 14-day Trial (5 members, 100 deals), Starter at ₹499 per month (5 members, 1,000 deals), Professional at ₹999 per month (15 members, 10,000 deals), and Enterprise with custom pricing and no predefined usage limits. Annual billing is priced at the equivalent of ten monthly payments.
+
+To buy, the client asks for a plan and cycle. The server looks up the price, creates a Razorpay customer and order, and returns the order id. Checkout runs in the browser. When it finishes, the client submits the payment details and signature to the verification endpoint. The server recomputes an HMAC-SHA256 signature using `order_id|payment_id` and compares it against the received signature. After successful verification, it creates a Payment document and upserts the organization's Subscription with an expiration date based on the selected monthly or annual billing cycle.
+
+Subscription expiration is handled lazily. When subscription state is retrieved, the server compares endDate against the current time and marks expired subscriptions as inactive. The entitlement checks for deal creation and team management use this subscription state.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/salex/payment-flow.svg"
+      alt="Payment sequence between the browser, Next.js API, Razorpay and MongoDB, showing server-side pricing, order creation, checkout, HMAC-SHA256 signature verification and subscription persistence."
+      width={760}
+      height={660}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    Server-side order creation, checkout verification and subscription activation.
+  </figcaption>
+</figure>
+
+### 6. Analytics and AI
+
+The basic dashboard reads one JSON array and does everything in the browser: KPI cards, priority tabs, sorting, search, CSV export and weekly, monthly and quarterly trend charts.
+
+Advanced analytics runs on the server. Since sensitive fields are encrypted in MongoDB, the application must decrypt and aggregate records before generating insights. To avoid repeating this computation and making unnecessary requests to AI model, I implemented two layers of caching based on a dataset version derived from the deal count and the most recent updatedAt timestamp.
+
+- If the client's If-None-Match header matches the current ETag, the server returns a 304 Not Modified response without a response body.
+
+- If an in-memory cache entry exists for the current dataset version, the server returns the previously generated analytics.
+
+- If neither condition is met, the server decrypts the deal records, calculates metrics grouped by deal status, salesperson and activity over the last 30 days, and constructs a prompt for AI requesting a structured JSON response.
+
+The reply gets stripped of code fences, parsed and normalized. If the key is missing or the output is invalid, the route returns a deterministic summary with a 30-day forecast instead of an error.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/salex/analytics-flow.svg"
+      alt="Three data processing paths showing schema-level encryption during deal creation, decryption and client-side processing during dashboard reads, and version-based caching, aggregation and Gemini integration for advanced analytics."
+      width={760}
+      height={640}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    Field-level encryption, client-side data processing and version-based caching for
+    server-side analytics.
+  </figcaption>
+</figure>
+
+### 7. Dashboard UI
+
+- **Workspace-aware state management.** Two Zustand stores manage deal and salesperson data independently. Both refetch their respective datasets when the active organization changes.
+- **Lazy loading and loading states.** Computationally heavier dashboard components are loaded lazily, with skeleton loaders providing visual continuity.
+- **Form validation.** The deal creation and editing forms use React Hook Form with Zod to manage its state and validate user input before submitting requests to the API.
+- **API error handling.** Failed operations are notified through contextual toast, including permission errors when a user attempts an unauthorized modification.
+- **Subscription and billing visibility.** A subscription card in the KPI row and a banner show the current plan, trial status and subscription availability, and the billing page handles plan selection and checkout.
+
+## Measuring the cost of field-level encryption
+
+I benchmarked the read path using the application's existing Mongoose schema and field getters. The benchmark generates encrypted documents, hydrates them through Mongoose, executes `toObject({ getters: true })` to reproduce the behaviour of `GET /api/sales-data`, and runs the aggregation logic used by advanced analytics.
+
+The measurements isolate application-layer processing, excluding MongoDB query execution and network transfer time.
+
+| Deals  | Field decrypts | Decrypt via getters | Hydrate | Aggregate | JSON payload |
+| ------ | -------------- | ------------------- | ------- | --------- | ------------ |
+| 1,000  | 5,000          | 38 ms               | 8 ms    | 1.0 ms    | 416 KB       |
+| 10,000 | 50,000         | 326 ms              | 91 ms   | 4.7 ms    | 4.2 MB       |
+
+## Security
+
+- **Tenant isolation and query-level authorization.** Database queries include workspace constraints and ownership filters derived from the authenticated user's role. For update and delete operations, authorization is enforced as part of the database query.
+- **Consistent responses for unauthorized resource access** When the requested resource is missing or outside the user's accessible scope, the API responds with a 404. When resource is visible to the user, but their role prohibits the requested modification, the API responds with a 403.
+- **Application-layer field encryption.** Five sensitive fields in each deal are encrypted before persistence using AES-256-CBC with a randomly generated IV per encryption.
+- **Data minimization in AI analytics.** Individual customer records, customer names and sales notes are excluded from the prompt, limiting the sensitive information shared with the external AI service.
+
+## Billing controls
+
+- **Server-side pricing**. The client submits the selected subscription plan and billing cycle. The server determines the payable amount from its own plan configuration before creating a Razorpay order.
+- **Payment signature verification.** Subscription activation needs successful server-side HMAC-SHA256 verification of the Razorpay checkout signature for that order and payment.
+- **Subscription expiration.** Whenever subscription state is retrieved, the server evaluates its validity against endDate and updates the persisted status if the subscription has expired.
+
+## Reliability
+
+- **Webhook handlers are idempotent.** Membership creation handlers check for an existing document before inserting a new record, while deletion handlers check whether the corresponding record exists before removing it.
+- **Membership reconciliation.** Administrator can trigger a synchronization process that compares the local membership collection against Clerk's current membership list, correcting missing, outdated or obsolete records.
+- **Graceful degradation of AI analytics.** A missing key, a model error or malformed JSON all end in a deterministic summary and 30-day forecast instead.
+- **Version-based cache revalidation.** For requests with a matching ETag, the analytics endpoint performs two lightweight database queries and returns a 304 Not Modified response without decrypting deal records, recomputing aggregates or invoking Gemini.
+
+## Architecture
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/salex/architecture.svg"
+      alt="SaleX system architecture showing the Next.js frontend, Clerk authentication, API route handlers, six Mongoose models, Razorpay payment integration, Gemini analytics and signed Clerk membership webhooks."
+      width={760}
+      height={640}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>
+    System architecture showing the client application, API layer, external service
+    integrations and MongoDB persistence.
+  </figcaption>
+</figure>
+
+Each layer has a limited job:
+
+| Layer            | Responsible for                                                             | Never does                                 |
+| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| Browser          | Rendering, client-side sorting, filtering and pagination, Razorpay Checkout | Set prices, hold secrets, decrypt anything |
+| Clerk middleware | Rejecting requests without a session                                        | Decide what a user may do with a deal      |
+| Route handlers   | Tenant scope, role scope, plan limits, calls to Clerk, Razorpay and Gemini  | Touch ciphertext directly                  |
+| Mongoose schema  | Encrypting and decrypting the five deal fields                              | Know about users, roles or plans           |
+| MongoDB          | Plain tenant keys and status fields, ciphertext for deal data               | Search, sort or sum the encrypted fields   |
+
+Clerk and MongoDB hold different data. Clerk answers who the user is and which organization and role they have right now. MongoDB holds everything the app queries, keyed by `organizationId`, plus the copy of the team list described in the Implementation section.
+
+## Decisions
+
+1. **A random IV for every encrypted value.** A fixed IV with AES-CBC would allow equality search on the database side, but expose patterns in repeated plaintext values, such as identical customer names. I chose random IVs and moved search and sorting into the application.
+2. **Decrypt and aggregate in the app.** MongoDB can't meaningfully aggregate the original values of encrypted fields, so analytics has to run after decryption. I accepted the additional processing cost, and it is the reason the version check exists.
+3. **A content version for the cache instead of a TTL**. The deal count and newest `updatedAt` change exactly when deals are created, edited or deleted. A time-based cache would either serve stale analytics or recompute while nothing had changed.
+4. **A separate scope for personal workspaces**. The alternative was to create a hidden organization for every user. I kept personal data as rows with no `organizationId`, so the two scopes can't overlap and the personal path needs no Clerk organization at all.
+5. **Maintain a local membership collection.** Deal assignment and team-size checks frequently require access to organization membership records. Keeping a local copy in MongoDB keeps those requests off Clerk's API and the associated network latency. The webhook and the sync exist because of that choice.
+6. **404 instead of 403 when a scoped query finds nothing.** A 403 would confirm that a deal id exists in someone else's data. The one exception is the explicit 403 for a member editing a colleague's deal inside their own organization, where the deal is already visible to them.
+7. **One-time orders instead of recurring Razorpay subscriptions**. Each payment buys a fixed period and renewal is another payment. That means no recurring-charge or mandate events to reconcile, at the cost of the user having to pay again each period.
+8. **Expiry evaluated on read instead of by a scheduled job.** Rather than running a background process to expire subscriptions, the application evaluates expiration when subscription state is retrieved. This reduces infrastructure and operational overhead, but introduces a consistency limitation (see Trade-offs).
+9. **Define plans in a configuration file instead of the database.** Limits and prices change rarely, and a code change is reviewed and versioned. Updating a plan requires a new deployment rather than a database update.
+
+## Trade-offs and limitations
+
+1. **Deals aren't paginated on the server**. `GET /api/sales-data` returns every deal, decrypted, and the browser paginates. That is comfortable at 1,000 deals and heavy at 10,000 (4.2 MB). An unlimited Enterprise tier would need paged reads and a different approach to searching and sorting across encrypted fields.
+2. **Encryption removes database features.** Randomized field-level encryption prevents MongoDB from performing meaningful searches, sorting and aggregations, so filtering and analytics happen in memory.
+3. **Encryption integrity and key rotation.** AES-CBC doesn't detect tampering, so AES-GCM would be the better encryption mode. There is also a single key, and the stored format has no key id, so rotating the key means re-encrypting every row.
+4. **Limit checks fail open and aren't atomic.** If the subscription or count lookup fails, the request is allowed. The count and the insert are separate operations, so parallel creates near the limit can overshoot it by a few deals. Stronger enforcement would require a fail-closed policy and an atomic mechanism for checking and updating usage.
+5. **Payment confirmation relies on the signature alone.** The HMAC proves Razorpay saw that payment for that order. The route doesn't yet compare the plan and cycle in the request with the order's amount, and the payment id has no unique index. Subscription activation depends on the browser completing the verification request. The app runs in test mode until the proper fixes: fetch the order, compare the amount and add the index.
+6. **Delayed subscription expiration.** The status is corrected when someone loads subscription state, which the dashboard does on load, but a direct API call made before that could still pass a gate.
+7. **The analytics cache is an in-memory map.** In a serverless deployment, each warm instance maintains its own cache, and cached responses are lost when that instance is recycled. The ETag path works across instances because the version comes from the database. A shared cache would raise the hit rate for the full response, at the cost of introducing another infrastructure dependency.
+8. **Partial webhook coverage.** The webhook handles user creation, organization creation, and membership creation and deletion. Profile edits and organization renames reach the app only through the admin sync.
+9. **Limited automated validation.** The application has been validated manually, but it does not yet have an automated test suite. My first priority would be integration and regression tests for tenant isolation, role-based authorization and entitlement enforcement, followed by payment verification, webhook redelivery, encryption round trips and analytics cache invalidation.
