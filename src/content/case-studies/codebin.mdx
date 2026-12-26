@@ -1,29 +1,40 @@
-**Role:** Full-stack Engineer. I designed and built Codebin.
+**Role:** Full-stack Engineer. I designed, built and shipped it solo.
 
 **Stack:** Next.js 16, React 19, TypeScript, React Context, Ace, Tailwind CSS, MongoDB (Mongoose), Clerk, Gemini.
 
 ## At a glance
 
-- **A personal code snippet library.** Write a snippet in the editor or generate one from a prompt. Both show up in the same collection with a title, description, language and tags.
-- **Search and filtering run in the browser.** Once the snippets load, switching between Favorites and Trash, typing a query and combining tags make no further requests.
-- **One editor for 15 language options.** Changing the language on an existing snippet lets you correct its label or ask AI to convert the code in single click.
-- **48 filter combinations checked.** The filtering function returned the expected snippets in all 48 cases across three views, four queries and four tag selections.
+- **A code snippet library with AI built into the editor.** Write snippets manually or generate one from a simple prompt. Modify, convert or analyze existing ones with AI. All show up in the same collection with a title, description, language and tags.
+- **Auto save as you type.** The first successful save creates the snippet in the database. Subsequent edits are debounced by one second, while the card preview updates as you type.
+- **Search and filtering run in the browser.** Once the collection loads, switching between Favorites and Trash, typing search query and combining tags make no further requests.
+- **Generated snippets arrive organized.** Title, description, language, three tags, time complexity and an optimization estimate come back in one response.
+- **One editor for 15 language options.** Changing the language on an existing snippet lets you correct its label or convert the underlying code using AI.
+- **Reversible Deletion.** Deleted snippet move to Trash with an Undo option. Permanent deletion asks for confirmation.
 
 ## Problem
 
-Suppose I need the retry logic from an old API client. I remember writing two versions, one in JavaScript and one in Python. I remember what the function did, but I can't recall its name or which project I saved it in.
+Suppose I need the retry logic from an old API client. I remember writing two versions, one in JavaScript and one in Python. I remember what the function did, but can't recall its name or which project it's in.
 
-Saving the code solves half of that problem. I still need enough context to find the right version, understand it and adapt it to the next project. Generating code in a separate chat leaves me with the same work every time I want to keep an answer.
+Saving the code solves half of that problem. I still need enough context to find the right version, understand it and adapt it to the next project. AI can generate code snippet in seconds, but the result often remains buried in a chat or scattered across a larger codebase. I wanted a single place to write, improve and organize the code that is worth keeping.
+
+### Engineering challenges
+
+1. **Saving without interrupting the workflow.** A snippet has a title, description, tags, language and code, all changing at typing speed. Sending a request for every keystroke is wasteful and hitting a save button is easy to forget.
+2. **Turning model output into application data.** The model returns text, while the application needs structured fields it can validate, render and persist.
+3. **Tags that live in many places.** Tags have their own collection and are also embedded in snippets and selection bar. Changes to a tag need to be reflected everywhere.
+4. **Designing around the editor.** Fitting an editor, a library and filters on one screen, on desktop and on a phone, without overcrowding the interface.
 
 ## My role
 
-I built the snippet editor, the search and tagging workflow, the MongoDB schemas and API routes. I also integrated Clerk for sign-in and Gemini for code generation, modification, conversion and analysis.
+Full-stack Engineer. I designed and built the snippet editor, the search and tagging workflow, MongoDB schemas and API routes. Integrated Clerk for sign-in and Gemini for code generation, modification, language conversion and analysis.
 
 ## Approach
 
-1. **Give every snippet the same structure.** Whether I paste a function or generate it, I want to find it later using the same search box and tags.
-2. **Keep editing local.** Update the editor as I type and group successive changes into a single write after a pause.
-3. **Use what I remember about the code.** A partial title or tag gets me close. Selecting multiple tags narrows the results to snippets that have all of them.
+1. **Update the screen first, then save.** Apply changes to local state immediately and debounce successive edits to reduce database writes.
+2. **One source of truth in the browser.** A React context holds snippet collection, tags and filters, keeping the editor, sidebar and library in sync.
+3. **Turn AI responses into structured data.** Prompts specify the expected JSON fields. The API parses the response and validates the required fields before passing it to the editor for persistence.
+4. **Show only the action that applies.** AI buttons depend on what the editor already contains. Generate for empty and modify or analyze for existing code.
+5. **Use what I remember about the code.** Search across snippet titles and tag names. Selecting multiple tags narrows the results to snippets containing all of them.
 
 ## Implementation
 
@@ -31,41 +42,54 @@ I built the snippet editor, the search and tagging workflow, the MongoDB schemas
 
 A new snippet starts with a temporary UUID in the browser. That gives the editor an identifier to work with before MongoDB has a document for it.
 
-This matters on the first save. Checking for an ID alone would treat the draft as an existing document. I pass an explicit `isNewNote` flag to `saveNoteInDB`. For a new snippet, it drops the temporary ID from the request, sends a `POST` to `/api/snippets` and takes the MongoDB ID from the response.
+This matters on the first save. Checking for an ID alone would treat the draft as an existing document. I pass an explicit `isNewNote` flag to single resolver function `saveNoteInDB`. For a new snippet, it drops the temporary ID from the request, sends a `POST` to `/api/snippets` and takes the MongoDB ID from the response.
 
-For subsequent edits, I debounce the save by one second. A `PUT` sends the edited fields with the snippet ID in the query string. Mongoose runs the schema validators and returns the updated document. I use that response to update both the open editor and the matching card in the collection.
-
-### 2. From a prompt to a searchable snippet
-
-I ask Gemini for the code, a title, a short description and three suggested tags covering the language, the operation and the broader topic. The generation route strips Markdown fences, parses the JSON and checks for a title, description and code before returning it to the editor.
-
-The editor matches suggested tags against the user's existing tags, ignoring case. If I already have a tag called `API`, a suggestion of `api` reuses it. Missing tags are created in parallel. Each failed request returns `null`, which I filter out before saving the snippet with the remaining tags.
+For subsequent edits, I debounce the save by one second. A `PUT` sends the edited fields with the snippet ID in the query string. Mongoose runs the schema validators and returns the updated document. I use that response to update both the open editor and the matching card in the collection. The editor shows whether it is saving or saved, and a failed request appears as a banner.
 
 <figure style={{ margin: "2rem 0" }}>
   <div style={{ overflowX: "auto" }}>
     <img
-      src="/case-studies/codebin/generation-flow.svg"
-      alt="The editor submits a prompt to Gemini through Next.js. The route checks the response. The browser reuses or creates tags before saving the snippet."
+      src="/case-studies/codebin/autosave-flow.svg"
+      alt="Autosave flow. An edit updates the editor and card at once. An unsaved snippet is posted immediately. A saved one is debounced for one second and then updated in MongoDB."
       width={760}
-      height={604}
+      height={702}
       style={{ minWidth: "640px", width: "100%", height: "auto" }}
     />
   </div>
-  <figcaption>
-    One example with two existing tags and one new tag. A failed tag write still lets the
-    snippet save.
-  </figcaption>
+  <figcaption>The screen updates at once. The network catches up.</figcaption>
 </figure>
 
-Modifying a snippet follows a shorter path. The modification dialog passes the returned code to the same change handler Ace uses for manual edits. The snippet keeps its title, description and tags.
+### 2. AI in the editor
+
+- **Generate** turns a user prompt into a complete snippet card and creates any tags that don't exist yet.
+- **Modify** takes an instruction such as "add error handling" and returns only code. The current code is shown above the instruction box.
+- **Convert** Picking a new language from the dropdown asks user, whether to translate the code or only change the label.
+- **Analyze** returns time complexity and an optimization score in one click. The score is the model's estimate, not a measurement.
+
+<figure style={{ margin: "2rem 0" }}>
+  <div style={{ overflowX: "auto" }}>
+    <img
+      src="/case-studies/codebin/ai-flow.svg"
+      alt="Generate, modify and convert call the generate-code route and analyze calls the analyze-code route. Each has its own trigger, response shape and effect on the snippet."
+      width={760}
+      height={702}
+      style={{ minWidth: "640px", width: "100%", height: "auto" }}
+    />
+  </div>
+  <figcaption>Four actions, each with a clear trigger and result.</figcaption>
+</figure>
 
 ### 3. Finding the right version
 
-I load snippets and tags into React Context. The list applies the sidebar view first, then a case-insensitive substring search across titles and tag names. For selected tags, I use `every` over the selection and `some` over the snippet's tags.
+I load snippets and tags into React Context. The list applies the sidebar view first, then a case-insensitive substring search across titles and tag names. For selected tags, I used `every` over the selection and `some` over the snippet's tags.
 
 That distinction matters when I select `JavaScript` and `API`. A Python API client matches the search term `API`, but it drops out of the selection because it lacks the JavaScript tag.
 
 ## Result
+
+CodeBin covers the whole loop in one screen: write or generate a snippet, describe it, tag it, and find it again. Generated code goes straight into the library with its metadata filled in.
+
+The part I am happiest with is how little the user has to manage. There is no save step, the AI controls follow the state of the editor, and an accidental delete is one click to undo.
 
 I checked the filtering function from `AllNotesSection` in isolation against six sample snippets. Four shared the title “Retry fetch”. They differed in language tags, favorite status and whether they were in Trash.
 
@@ -85,36 +109,34 @@ I checked the filtering function from `AllNotesSection` in isolation against six
   </figcaption>
 </figure>
 
-**All 48 combinations returned the expected snippet IDs.** I ran each of the three views against four queries (empty, mixed-case title, mixed-case tag and no match) and four tag selections (All, JavaScript, API and both tags). The check covers the filter logic in memory. It doesn't exercise the UI or database.
-
 ## Architecture
 
 <figure style={{ margin: "2rem 0" }}>
   <div style={{ overflowX: "auto" }}>
     <img
       src="/case-studies/codebin/architecture.svg"
-      alt="React Context connects Ace and the snippet list. Next.js routes handle MongoDB reads and writes, Clerk user creation events and Gemini requests."
+      alt="The browser holds state in a React context and calls four Next.js route handlers. Snippet and tag routes use MongoDB. AI routes call Gemini. A signed Clerk webhook creates users."
       width={760}
       height={568}
       style={{ minWidth: "640px", width: "100%", height: "auto" }}
     />
   </div>
-  <figcaption>
-    Request paths through the app. The Clerk webhook runs separately from snippet reads
-    and writes.
-  </figcaption>
+  <figcaption>Client-side store and route handlers.</figcaption>
 </figure>
 
-Clerk handles sign-in. A separate Svix-verified webhook creates a local user record on `user.created`. The editor calls the snippet and tag routes for persistence. Only the generation and analysis routes call Gemini, so opening, searching and manually editing the library work independently of the model.
+Clerk handles sign-in. A separate Svix-verified webhook creates a local user record on `user.created`. The editor calls the snippet and tag routes for persistence. The AI routes are stateless. They send a prompt and return a result. Saving goes through the same snippet route as typing.
 
 ## Decisions
 
-1. **Embed tags on each snippet.** I keep a separate tag collection for the picker and store the assigned tag names on the snippet itself. The list can render and filter a card as soon as the snippet arrives, even if the picker is still loading.
-2. **Make conversion optional.** If I paste Python into an editor set to JavaScript, the code is already correct. Declining conversion changes the language label and keeps the source intact. Accepting it replaces the code with the converted version.
-3. **Separate analysis from editing.** I send code to `/api/analyze-code` on request. The Big-O and optimization estimates come from Gemini. Codebin doesn't execute or benchmark the snippet.
+1. **Immediate first save, debounced after.** The first request creates the id that later updates depend on. After that, batching keystrokes matters more than speed.
+2. **React Context instead of a state library.** It was enough for an app with one main screen and added no dependency.
+3. **Embed tags on each snippet.** I keep a separate tag collection for the picker and store the assigned tag names on the snippet itself. The list can render and filter a card as soon as the snippet arrives, even if the picker is still loading.
+4. **Make conversion optional.** If I paste Python into an editor set to JavaScript qnd the code is already correct. Declining conversion changes the language label and keeps the source intact.
+5. **One route for generate, modify and convert.** They differ in prompt and response shape, so a flag was simpler than three routes.
+6. **Separate analysis from editing.** I send code to `/api/analyze-code` on request. Gemini analyze The Big-O and optimization estimates. Codebin doesn't execute or benchmark the snippet.
 
 ## Trade-offs
 
-1. **The full collection travels to the browser.** Local filters avoid a request per keystroke, but the initial response includes the code for every snippet. For larger libraries I'd page through metadata and fetch the source when a snippet opens.
-2. **Autosave has a pending window.** The editor cancels a pending debounced save on unmount. An edit made just before leaving can be lost. I'd flush pending changes before switching snippets and track outstanding writes by ID.
-3. **Ownership checks need to move into the API.** The read route takes a Clerk ID from the client. Updates and deletes match on snippet ID alone. Before storing sensitive code, I'd derive the user ID from the server session and include it in every snippet and tag query.
+1. **The full collection travels to the browser.** Local filters avoid a request per keystroke, but the initial response includes the code for every snippet. For larger libraries I'll page through metadata and fetch the source when a snippet opens.
+2. **Autosave has a pending window.** The editor cancels a pending debounced save on unmount. An edit made just before leaving can be lost. I'll flush pending changes before switching snippets and track outstanding writes by ID.
+3. **AI edits have no undo.** Modify and convert replace the code directly. A diff with accept and reject will be added soon.

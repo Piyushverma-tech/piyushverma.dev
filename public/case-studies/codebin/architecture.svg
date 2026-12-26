@@ -1,51 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="568" viewBox="0 0 760 568" role="img" aria-labelledby="t d"><title id="t">Codebin architecture</title><desc id="d">React Context connects Ace and the snippet list. Next.js routes handle MongoDB reads and writes, Clerk user creation events and Gemini requests.</desc><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#a78bfa"/></marker></defs>
-<rect x="0" y="0" width="760" height="568" rx="16" fill="#1a1b1c" stroke="none"/>
-<rect x="24" y="22" width="34" height="34" rx="10" fill="#8b5cf6" stroke="none"/>
-<path d="M35 34l-5 5 5 5m12-10 5 5-5 5m-4-13-4 16" stroke="white" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/>
-<text x="70" y="45" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#fafafa" text-anchor="start">Codebin architecture</text>
-<text x="735" y="44" font-family="Consolas, monospace" font-weight="600" font-size="12" fill="#c4b5fd" text-anchor="end">CODEBIN  /  03</text>
-<rect x="24" y="78" width="712" height="130" rx="12" fill="#212121" stroke="#39393c"/>
-<text x="40" y="104" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">BROWSER   /   NEXT.JS + REACT</text>
-<rect x="24" y="252" width="712" height="130" rx="12" fill="#212121" stroke="#39393c"/>
-<text x="40" y="278" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">SERVER   /   NEXT.JS ROUTE HANDLERS</text>
-<rect x="40" y="120" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
-<text x="52" y="148" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Clerk</text>
-<text x="52" y="171" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Sign-in and user identity</text>
-<rect x="40" y="294" width="216" height="70" rx="9" fill="#302642" stroke="#67508d"/>
-<text x="52" y="322" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#c4b5fd" text-anchor="start">/api/webhooks</text>
-<text x="52" y="345" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Verify user.created via Svix</text>
-<path d="M148 190V250" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
-<path d="M148 364V408" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
-<rect x="272" y="120" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
-<text x="284" y="148" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">React Context</text>
-<text x="284" y="171" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Snippets, tags and filters</text>
-<rect x="272" y="294" width="216" height="70" rx="9" fill="#302642" stroke="#67508d"/>
-<text x="284" y="322" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#c4b5fd" text-anchor="start">/api/snippets · /api/tags</text>
-<text x="284" y="345" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Read and write documents</text>
-<path d="M380 190V250" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
-<path d="M380 364V408" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
-<rect x="504" y="120" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
-<text x="516" y="148" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Ace editor</text>
-<text x="516" y="171" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Source and AI actions</text>
-<rect x="504" y="294" width="216" height="70" rx="9" fill="#302642" stroke="#67508d"/>
-<text x="516" y="322" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#c4b5fd" text-anchor="start">Gemini API routes</text>
-<text x="516" y="345" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Generation and analysis</text>
-<path d="M612 190V250" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
-<path d="M612 364V408" stroke="#a78bfa" fill="none" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr)"/>
-<text x="159" y="234" font-family="Arial, sans-serif" font-weight="400" font-size="11.5" fill="#c2c2cb" text-anchor="start">Signed event</text>
-<text x="391" y="234" font-family="Arial, sans-serif" font-weight="400" font-size="11.5" fill="#c2c2cb" text-anchor="start">Library requests</text>
-<text x="623" y="234" font-family="Arial, sans-serif" font-weight="400" font-size="11.5" fill="#c2c2cb" text-anchor="start">AI requests</text>
-<rect x="24" y="410" width="472" height="145" rx="12" fill="#212121" stroke="#39393c"/>
-<text x="40" y="441" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">MONGOOSE   /   MONGODB</text>
-<rect x="500" y="410" width="236" height="145" rx="12" fill="#212121" stroke="#39393c"/>
-<text x="516" y="441" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#c4b5fd" text-anchor="start">MODEL API</text>
-<rect x="40" y="468" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
-<text x="52" y="496" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">User model</text>
-<text x="52" y="519" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Local account record</text>
-<rect x="272" y="468" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
-<text x="284" y="496" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Snippet and Tag models</text>
-<text x="284" y="519" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Library and tag catalog</text>
-<rect x="504" y="468" width="216" height="70" rx="9" fill="#29292c" stroke="#454548"/>
-<text x="516" y="496" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fafafa" text-anchor="start">Gemini</text>
-<text x="516" y="519" font-family="Arial, sans-serif" font-weight="400" font-size="12" fill="#c2c2cb" text-anchor="start">Code and estimates</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 690" width="760" height="690" role="img" font-family="Poppins, ui-sans-serif, system-ui, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<title>Codebin system architecture</title><desc>The browser holds state in a React context and calls four Next.js route handlers. Snippet and tag routes use MongoDB. AI routes call Gemini. A signed Clerk webhook creates users.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b5cf6"/></marker>
+<linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed" stop-opacity=".30"/><stop offset="1" stop-color="#8b5cf6" stop-opacity=".12"/></linearGradient></defs>
+<rect width="760" height="690" rx="14" fill="#1a1b1c"/>
+<text x="32" y="40" font-size="17" fill="#e5e5e5" font-weight="700" text-anchor="start" >Codebin architecture</text>
+<text x="32" y="60" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="start" >One Next.js app. Client state on top, thin route handlers underneath.</text>
+<rect x="32" y="82" width="696" height="214" rx="12" fill="none" stroke="#3a3b3d" stroke-dasharray="3 4"/><text x="48" y="104" font-size="10" fill="#8b5cf6" font-weight="700" text-anchor="start" >BROWSER</text>
+<rect x="56" y="118" width="190" height="70" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="151.0" y="150.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Clerk UI</text>
+<text x="151.0" y="168.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >sign in, user id</text>
+<rect x="285" y="118" width="200" height="70" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="385.0" y="150.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Dashboard</text>
+<text x="385.0" y="168.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >sidebar, cards, editor</text>
+<rect x="524" y="118" width="180" height="70" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="614.0" y="150.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Ace editor</text>
+<text x="614.0" y="168.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >code + highlighting</text>
+<rect x="196" y="214" width="368" height="62" rx="10" fill="url(#g)" stroke="#8b5cf6"/>
+<text x="380.0" y="242.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >GlobalContextProvider</text>
+<text x="380.0" y="260.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >snippets, tags, filters, theme</text>
+<path d="M151 188 V245 H194" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<path d="M385 188 V212" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<path d="M614 188 V245 H566" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<path d="M380 276 V342" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<text x="392" y="324" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="start" >fetch / JSON</text>
+<rect x="32" y="322" width="696" height="120" rx="12" fill="none" stroke="#3a3b3d" stroke-dasharray="3 4"/><text x="48" y="344" font-size="10" fill="#8b5cf6" font-weight="700" text-anchor="start" >NEXT.JS ROUTE HANDLERS</text>
+<rect x="48" y="358" width="148" height="64" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="122.0" y="387.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >/api/snippets</text>
+<text x="122.0" y="405.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >GET POST PUT DELETE</text>
+<rect x="220" y="358" width="148" height="64" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="294.0" y="387.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >/api/tags</text>
+<text x="294.0" y="405.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >GET POST PUT DELETE</text>
+<rect x="392" y="358" width="148" height="64" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="466.0" y="387.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >/api/generate-code</text>
+<text x="466.0" y="405.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >generate, edit, convert</text>
+<rect x="564" y="358" width="148" height="64" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="638.0" y="387.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >/api/analyze-code</text>
+<text x="638.0" y="405.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >complexity, score</text>
+<rect x="48" y="498" width="320" height="76" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="208.0" y="525.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >MongoDB (Mongoose)</text>
+<text x="208.0" y="543.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >Snippet, Tag, User</text>
+<text x="208.0" y="559.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >tags copied into each snippet</text>
+<rect x="392" y="498" width="320" height="76" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="552.0" y="525.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Gemini</text>
+<text x="552.0" y="543.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >gemini-3-flash-preview</text>
+<text x="552.0" y="559.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >stateless: prompt in, text out</text>
+<path d="M122 422 V496" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<path d="M294 422 V496" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<path d="M466 422 V496" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<path d="M638 422 V496" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="48" y="604" width="320" height="54" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="208.0" y="628.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Clerk webhook</text>
+<text x="208.0" y="646.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >user.created, Svix-verified</text>
+<path d="M208 604 V576" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="392" y="635" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="start" >Dashed: background event, not a user request</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1MjcwNzM5Zi01OWNiLTRlNTUtYjViNC00ZTRlMTJhZjc0ZDQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaByO4QNxi1FwyaMytvQKPgwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2ZmQ0OWMwZC01ZmUxLTQ0ZDEtYmViZC0zNDgxYjE4MjQ2N2FscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo7tyLeX/sm5kJq/inaa4rPQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg484toQM03/3tXvGRwj26DwmX4hNKHoMr72qu1yaDQF6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaN0sSWsICAEt6wrL6aNQGUYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIM6E3CtlSzPdKZD2pkNJBOzy98HNMYload0qHR/HHZ0EZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRnyZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjUyNzA3MzlmLTU5Y2ItNGU1NS1iNWI0LTRlNGUxMmFmNzRkNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjVlOGVhYTRiLWYyMGQtNDAwMi04NzYzLTQ0ZjUyMjJkZTkwM3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDjzi2hAzTf/e1e8ZHCPboPCZfiE0oegyvvaq7XJoNAXqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggtPV0ENlsmJP/0mGb0iZvVIWJXP1m4B6oma1Y1g5JU0WiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg8q+oA+Rpn8KLW87m1WT0D9Fz4jCZrj12LMaODCpgnPR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAzVLn1/q8X16/coYKW8Xpucw2+o+64kTINt9KvxBK75jOsLoEcM+R1YmjtbEzUvFpd0CJZkF5xDsb3ij0aGZNU=</c2pa:manifest></metadata></svg>

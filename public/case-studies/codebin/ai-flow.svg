@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 702" width="760" height="702" role="img" font-family="Poppins, ui-sans-serif, system-ui, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<title>AI actions flow</title><desc>Generate, modify and convert use the generate-code route. Analyze uses the analyze-code route. Each shows its trigger, input, response shape and effect on the snippet.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b5cf6"/></marker>
+<linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed" stop-opacity=".30"/><stop offset="1" stop-color="#8b5cf6" stop-opacity=".12"/></linearGradient></defs>
+<rect width="760" height="702" rx="14" fill="#1a1b1c"/>
+<text x="32" y="40" font-size="17" fill="#e5e5e5" font-weight="700" text-anchor="start" >Four AI actions, two endpoints</text>
+<text x="32" y="60" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="start" >The editor offers only what makes sense for its current content.</text>
+<rect x="32" y="82" width="162" height="58" rx="10" fill="url(#g)" stroke="#8b5cf6"/>
+<text x="113.0" y="108.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Generate</text>
+<text x="113.0" y="126.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >editor is empty</text>
+<path d="M113 140 V168" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="32" y="170" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="113.0" y="196.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Input</text>
+<text x="113.0" y="214.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >a description</text>
+<path d="M113 228 V256" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="32" y="258" width="162" height="58" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="113.0" y="284.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Route</text>
+<text x="113.0" y="302.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >/api/generate-code</text>
+<path d="M113 316 V344" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="32" y="346" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="113.0" y="380.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Gemini</text>
+<path d="M113 404 V432" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="32" y="434" width="162" height="72" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="113.0" y="459.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Response</text>
+<text x="113.0" y="477.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >JSON: title, code,</text>
+<text x="113.0" y="493.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >tags, complexity</text>
+<path d="M113 506 V534" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="32" y="536" width="162" height="72" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="113.0" y="561.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >In the app</text>
+<text x="113.0" y="579.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >Creates tags, then</text>
+<text x="113.0" y="595.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >saves a new snippet</text>
+<rect x="210" y="82" width="162" height="58" rx="10" fill="url(#g)" stroke="#8b5cf6"/>
+<text x="291.0" y="108.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Modify</text>
+<text x="291.0" y="126.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >editor has code</text>
+<path d="M291 140 V168" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="210" y="170" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="291.0" y="196.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Input</text>
+<text x="291.0" y="214.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >an instruction</text>
+<path d="M291 228 V256" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="210" y="258" width="162" height="58" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="291.0" y="284.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Route</text>
+<text x="291.0" y="302.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >/api/generate-code</text>
+<path d="M291 316 V344" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="210" y="346" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="291.0" y="380.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Gemini</text>
+<path d="M291 404 V432" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="210" y="434" width="162" height="72" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="291.0" y="459.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Response</text>
+<text x="291.0" y="477.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >plain code</text>
+<text x="291.0" y="493.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >(isModification)</text>
+<path d="M291 506 V534" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="210" y="536" width="162" height="72" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="291.0" y="561.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >In the app</text>
+<text x="291.0" y="579.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >Replaces the code,</text>
+<text x="291.0" y="595.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >autosave stores it</text>
+<rect x="388" y="82" width="162" height="58" rx="10" fill="url(#g)" stroke="#8b5cf6"/>
+<text x="469.0" y="108.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Convert</text>
+<text x="469.0" y="126.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >new language picked</text>
+<path d="M469 140 V168" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="388" y="170" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="469.0" y="196.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Input</text>
+<text x="469.0" y="214.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >a confirm dialog</text>
+<path d="M469 228 V256" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="388" y="258" width="162" height="58" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="469.0" y="284.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Route</text>
+<text x="469.0" y="302.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >/api/generate-code</text>
+<path d="M469 316 V344" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="388" y="346" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="469.0" y="380.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Gemini</text>
+<path d="M469 404 V432" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="388" y="434" width="162" height="72" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="469.0" y="459.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Response</text>
+<text x="469.0" y="477.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >JSON: converted</text>
+<text x="469.0" y="493.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >code</text>
+<path d="M469 506 V534" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="388" y="536" width="162" height="72" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="469.0" y="561.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >In the app</text>
+<text x="469.0" y="579.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >Updates code and</text>
+<text x="469.0" y="595.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >language, saves</text>
+<rect x="566" y="82" width="162" height="58" rx="10" fill="url(#g)" stroke="#8b5cf6"/>
+<text x="647.0" y="108.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Analyze</text>
+<text x="647.0" y="126.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >editor has code</text>
+<path d="M647 140 V168" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="566" y="170" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="647.0" y="196.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Input</text>
+<text x="647.0" y="214.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >one click</text>
+<path d="M647 228 V256" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="566" y="258" width="162" height="58" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="647.0" y="284.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Route</text>
+<text x="647.0" y="302.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >/api/analyze-code</text>
+<path d="M647 316 V344" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="566" y="346" width="162" height="58" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="647.0" y="380.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Gemini</text>
+<path d="M647 404 V432" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="566" y="434" width="162" height="72" rx="10" fill="#171717" stroke="#3a3b3d"/>
+<text x="647.0" y="459.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >Response</text>
+<text x="647.0" y="477.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >JSON: Big-O,</text>
+<text x="647.0" y="493.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >optimization %</text>
+<path d="M647 506 V534" fill="none" stroke="#8b5cf6" stroke-width="1.6" marker-end="url(#a)" />
+<rect x="566" y="536" width="162" height="72" rx="10" fill="#212121" stroke="#3a3b3d"/>
+<text x="647.0" y="561.0" font-size="13" fill="#e5e5e5" font-weight="600" text-anchor="middle" >In the app</text>
+<text x="647.0" y="579.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >Shows both under</text>
+<text x="647.0" y="595.0" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="middle" >the editor, saves</text>
+<rect x="32" y="632" width="696" height="46" rx="10" fill="#212121" stroke="#ee7c2b"/><text x="380" y="660" font-size="12" fill="#e5e5e5" font-weight="400" text-anchor="middle" >If the AI call fails, an error is shown and the existing code is left as it was.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0NGYzNmQ4MC02ZDA4LTQ4NjUtYjgxYi0zMjQ3OGNkNjZhNTIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOnAGjI0I4rz+o5M2pFpi2EAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozOTc2NTAxZi0wY2Y2LTQ3OTUtODIzOC01MTA5YzRkMDIyM2FscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo9tTbMWthzN3mH62Ga3SWdwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggi3FaJ+Ee+uFPI2sDNXo6VB1a+BXLNmxK7h+9sJZJMNOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDXNzNxWFEHeV9vSO+vzWyQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJAK5eP+mchuy4KVa/DYL2ZKfOLrmpEsSMCr2oAGHH8NZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSyoZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjQ0ZjM2ZDgwLTZkMDgtNDg2NS1iODFiLTMyNDc4Y2Q2NmE1Mi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU4YWQwZTE0LThiZGYtNDEwMi05YzczLWY0ZWQ4ZWU5ODk5MXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCLcVon4R764U8jawM1ejpUHVr4Fcs2bEruH72wlkkw06JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggcIARtLxEoJ+xc9abkwCkwF3ze52kGyy5bNpRCYXdgF2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggNId4aX2CKroSHWQX9mRmid/HjzWEa0vIN0aM9l97b490Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCGP7KWGj4gJBPyi3w2zmzIteGN5KQBN5R9ryEuzPwJVwNFyIZl/PterXV1YZczstnm4dq0iw8t9yrEExChKZTU=</c2pa:manifest></metadata></svg>
