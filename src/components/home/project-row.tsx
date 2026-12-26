@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
-import type { Project } from "@/content/projects";
+import { projectPath, type Project } from "@/content/projects";
 
 const initials = (title: string) =>
   title
@@ -14,7 +14,7 @@ const initials = (title: string) =>
 export function ProjectRow({ project }: { project: Project }) {
   return (
     <Link
-      href={`/work/${project.slug}`}
+      href={projectPath(project)}
       className="group block rounded-xl focus-visible:outline-offset-8"
     >
       <div className="flex items-start justify-between gap-6">

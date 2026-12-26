@@ -4,35 +4,47 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Chip } from "@/components/ui/chip";
-import { getProject, projects } from "@/content/projects";
+import { getProject, projectPath, type Discipline } from "@/content/projects";
 import { buildMetadata } from "@/lib/seo";
-import { cn } from "@/lib/cn";
 import { buttonVariants } from "@/components/ui/button";
 
-// Every case study is known at build time; anything else is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata(
-  props: PageProps<"/work/[slug]">,
-): Promise<Metadata> {
-  const { slug } = await props.params;
-  const project = getProject(slug);
+export function caseStudyMetadata(discipline: Discipline, slug: string): Metadata {
+  const project = getProject(discipline, slug);
   if (!project) return {};
   return buildMetadata({
     title: `${project.title}${project.discipline === "design" ? " (design)" : ""} case study`,
     description: project.outcome,
-    path: `/work/${project.slug}`,
+    path: projectPath(project),
     noindex: project.draft,
   });
 }
 
-export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
-  const { slug } = await props.params;
-  const project = getProject(slug);
+function CaseStudyAction({ href, label }: { href?: string; label: string }) {
+  const className = buttonVariants({ variant: "secondary" });
+  const content = (
+    <>
+      {label} <ArrowUpRight aria-hidden className="size-3.5" />
+    </>
+  );
+  return href ? (
+    <Link href={href} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" disabled className={className}>
+      {content}
+    </button>
+  );
+}
+
+export async function CaseStudyPage({
+  discipline,
+  slug,
+}: {
+  discipline: Discipline;
+  slug: string;
+}) {
+  const project = getProject(discipline, slug);
   if (!project) notFound();
 
   const { default: Content } = await import(`@/content/case-studies/${slug}.mdx`);
@@ -59,21 +71,17 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
           <p className="text-fg-muted mt-5 text-lg leading-relaxed">{project.outcome}</p>
         </header>
         <div className="flex flex-wrap gap-4">
-          <Link
-            href={project.githubUrl ?? "#"}
-            className={cn(buttonVariants({ variant: "secondary" }))}
-          >
-            View source code <ArrowUpRight aria-hidden className="size-3.5" />
-          </Link>
-          <Link
-            href={project.liveUrl ?? "#"}
-            className={cn(buttonVariants({ variant: "secondary" }))}
-          >
-            View live preview <ArrowUpRight aria-hidden className="size-3.5" />
-          </Link>
+          {discipline === "design" ? (
+            <CaseStudyAction href={project.prototypeUrl} label="View Prototype" />
+          ) : (
+            <>
+              <CaseStudyAction href={project.githubUrl} label="View source code" />
+              <CaseStudyAction href={project.liveUrl} label="View live preview" />
+            </>
+          )}
         </div>
 
-        <div className="prose prose-invert prose-headings:tracking-tight prose-headings:text-fg prose-strong:text-fg mt-14 max-w-none">
+        <div className="prose prose-invert prose-headings:tracking-tight prose-headings:text-fg prose-strong:text-fg mt-16 max-w-none">
           <Content />
         </div>
       </article>

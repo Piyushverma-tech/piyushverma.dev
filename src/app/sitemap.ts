@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/content/projects";
+import { projectPath, projects } from "@/content/projects";
 import { absoluteUrl } from "@/lib/seo";
 
 // Required for metadata routes under `output: "export"`.
@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/") },
     ...published.map((p) => ({
-      url: absoluteUrl(`/work/${p.slug}`),
+      url: absoluteUrl(projectPath(p)),
       ...(p.dateModified ? { lastModified: p.dateModified } : {}),
     })),
   ];

@@ -18,6 +18,7 @@ export type Project = {
   dateModified?: string;
   githubUrl?: string;
   liveUrl?: string;
+  prototypeUrl?: string;
 };
 
 export const projects: Project[] = [
@@ -101,7 +102,11 @@ export const projects: Project[] = [
   },
 ];
 
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+export const projectPath = ({ discipline, slug }: Project) =>
+  `/work/${discipline}/${slug}` as const;
+
+export const getProject = (discipline: Discipline, slug: string) =>
+  projects.find((p) => p.discipline === discipline && p.slug === slug);
 
 export const projectsByDiscipline = (discipline: Discipline) =>
   projects.filter((p) => p.discipline === discipline);
