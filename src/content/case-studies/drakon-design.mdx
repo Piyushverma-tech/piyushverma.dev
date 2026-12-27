@@ -1,35 +1,179 @@
-{/* TODO(owner): draft case study stub. Same template for every project. */}
+## Space Situational Awareness & Collision Avoidance Platform
 
-{/* TODO: embed the full Figma work and migrate the existing UX case study from the current portfolio. */}
+A comprehensive design solution for real-time satellite monitoring, collision screening, and maneuver planning.
 
-## The problem
+**Tools** - Figma, Figjam, Adobe XD
 
-_Draft. To be written._
+## Introduction
 
-## My role
+The rapid increase in satellites and space debris has made collision avoidance a critical challenge for operators, analysts, and agencies. A single close approach (conjunction) can threaten satellite safety, mission continuity, and operational costs.
 
-_Draft. To be written._
+### Objective
 
-## The approach
+The goal of this project was to design a persona-driven platform that enables
 
-_Draft. To be written._
+- **Satellite Operators** to monitor risks in real-time and act quickly.
+- **Mission Analysts** to screen conjunctions, validate data, and compare maneuvers.
+- **Agency Representatives** to track fleet-wide health, risk, and cost impact at a glance.
 
-## The implementation
+### Scope
 
-_Draft. To be written._
+The platform consists of three major modules.
 
-## The result
+- **Dashboard** - Fleet-wide risk awareness and KPIs.
+- **Collision Screening** - Identification, filtering, and analysis of potential conjunctions.
+- **Maneuver Design** - Designing, validating, and confirming maneuvers with cost & fuel impact analysis.
 
-_Draft. To be written._
+## User Personas & Pain Points
 
-## Architecture
+### Satellite Operator
 
-_Draft. To be written._
+- **Role** - Real-time custodian of satellite fleet health.
+- **Key Goals** - Ensure continuous mission uptime, execute maneuvers, respond quickly to anomalies.
+- **Core Tasks** - Monitor telemetry, execute commands, coordinate with teams, act on alerts.
+- **Pain Points** - Cognitive overload, time-sensitive decisions under pressure, fragmented data sources.
 
-## Decisions
+### Mission Analyst
 
-_Draft. To be written._
+- **Role** - Strategic planner and in-depth data expert.
+- **Key Goals** - Analyze orbital dynamics, model scenarios, mitigate risks, and optimize mission procedures.
+- **Core Tasks** - Perform conjunction analysis, design maneuvers, synthesize data, track long-term trends.
+- **Pain Points** - Data fragmentation, reliance on complex software tools, manual transfer of data between modules.
 
-## Trade-offs
+### Commercial Agency Representative
 
-_Draft. To be written._
+- **Role** - High-level decision-maker for fleet safety and business continuity.
+- **Key Goals** - Protect assets, ensure cost efficiency, maintain operational resilience.
+- **Core Tasks** - Review high-risk alerts, approve maneuver plans, evaluate ROI, justify operational costs.
+- **Pain Points** - Lack of actionable business insights, difficulty quantifying risk, limited trust in vendor data.
+
+## Design Approach
+
+This approach centered on clarity, speed, and trust. Each screen was designed around the specific needs of our three personas.
+
+- **Operators** need quick scanning and low cognitive load.
+- **Analysts** need accuracy, detail, and comparison tools.
+- **Agency reps** need high-level insights tied to cost and risk.
+
+To achieve this, I structured the platform around four design choices.
+
+- **Tiered Information Flow** - Critical alerts first, deeper details only when needed.
+- **Visual-Heavy Dashboards** - Charts, KPIs, and orbit views for at-a-glance understanding.
+- **Modular Widgets** - Collapsible panels to reduce clutter while keeping flexibility.
+- **Dual Workflows** - Collision Screening and Maneuver Design can connect seamlessly or run independently.
+
+## Dashboard
+
+The dashboard provides a high-level overview of fleet health and collision risk, enabling users to scan critical information within seconds.
+
+- **Risk Distribution** - visual breakdown of high, medium, and low-risk objects.
+- **Fleet Health KPIs** - circular meters for operational status, battery levels, and communication uptime.
+- **Collision Alerts** - prioritized warnings with time of closest approach and probability.
+- **Operational Cost Impact** - projected fuel usage and financial implications of maneuvers.
+
+[![DRAKON dashboard showing fleet health, risk distribution, and collision alerts](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762872228/Dashboard_mhl55j.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762872228/Dashboard_mhl55j.png)
+
+For agency representatives, the dashboard translates technical data into clear business insights. For operators, it highlights urgent risks immediately, minimizing noise and reducing decision time.
+
+[![Alternate view of the DRAKON fleet dashboard](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762931442/Dashboard-2_ulpogi.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762931442/Dashboard-2_ulpogi.png)
+
+## Collision Screening
+
+The Collision Screening module allows users to detect, filter, and analyze conjunctions, balancing fast scanning for operators with deep analysis for mission analysts.
+
+### Layout
+
+- **Filters + KPI Strip** - instant stats on total conjunctions, high-risk objects, average closest approach, and countdown to next event.
+- **Conjunction Table** - sortable by distance, probability, or risk level with color-coded badges.
+- **Orbit Visualization** - live view of satellite and threat trajectories.
+- **Tracking Details Panel** - expanded data on a selected event, including velocity, catalogue source, and confidence.
+
+Operators get rapid situational awareness and a clear “Send to Maneuver Design” path without distraction. Analysts can filter, sort, and validate events with both data and visualization before planning maneuvers. Agency reps can occasionally review high-risk events for transparency, while relying on dashboard summaries for oversight.
+
+[![Collision Screening with the conjunction table and orbit visualization](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762886581/Collision_Screening_vgaiaq.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762886581/Collision_Screening_vgaiaq.png)
+
+## Maneuver Design
+
+The Maneuver Design module allows operators and analysts to design, compare, and validate orbital maneuvers with both technical rigor and business awareness, ensuring safety without unnecessary cost.
+
+### Dual Mode Support
+
+- **Linked to Conjunction** - Threat object, TCA, and risk data are auto-populated from the screening results. Users can immediately see the recommended maneuver and validate its impact.
+
+[![Maneuver Design showing a recommended orbital maneuver](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762887405/Maneuver_Design_tnnriz.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762887405/Maneuver_Design_tnnriz.png)
+
+- **Independent Simulation** - Users can manually enter minimal parameters such as Start Time (UTC), Δv, Direction (along-track / radial / inclination), and Fuel Allocation, giving analysts flexibility to test “what-if” scenarios even without a current alert.
+
+[![Custom maneuver inputs for an independent simulation](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762931768/Custom_Maneuver_oquiie.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762931768/Custom_Maneuver_oquiie.png)
+
+### Key Features
+
+- **Orbit Comparison** - Visualizes current vs. post-maneuver trajectory for clarity.
+- **Recommended vs. Alternatives** - The system proposes the optimal maneuver, while also listing viable alternatives with Δv, fuel usage, and post-maneuver risk.
+- **Risk & Cost Validation** - Dedicated bottom panel projects collision probability drop, fuel remaining, and cost impact over time.
+
+[![Comparison of maneuver alternatives, fuel usage, and post-maneuver risk](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762931446/Maneuver_Design_compare_gmolkl.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762931446/Maneuver_Design_compare_gmolkl.png)
+
+### Results
+
+- **Operators** can quickly confirm safe maneuvers with confidence.
+- **Analysts** gain tools for detailed trade-offs and scenario testing.
+- **Agency reps** see cost and risk implications in clear terms, linking technical choices to business impact.
+
+## User Flow
+
+[![DRAKON user flow across Dashboard, Collision Screening, and Maneuver Design](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762888991/Frame_1_eo9dof.png)](https://res.cloudinary.com/dsrmecb5y/image/upload/v1762888991/Frame_1_eo9dof.png)
+
+## Key UX Decisions
+
+### 1. Persona-Driven Layouts
+
+Designed each module with different depth levels: quick-scan dashboards for operators, detail-heavy panels for analysts, and simplified summaries for agency reps.
+
+### 2. Tiered Information Flow
+
+Critical alerts and KPIs are always surfaced first, with expandable panels and orbit visualizations for deeper analysis only when needed.
+
+### 3. Dual Workflow Support
+
+Maneuver Design works seamlessly in two modes: linked from Collision Screening (auto-populated) or independent (manual input for simulations).
+
+### 4. Modular Widgets & Collapsible Panels
+
+To reduce cognitive overload, the interface uses modular widgets that can collapse/expand, letting users control the amount of visible data.
+
+### 5. Consistent Visual Language
+
+Adopted a dark sci-fi theme with bluish gradients, high-contrast risk states (red/orange/green), and consistent typography, ensuring familiarity and easy scanning across screens.
+
+### 6. Action-Oriented Design
+
+Every workflow ends with a clear action button: Send to Maneuver Design, Confirm Maneuver, or Export Log. This prevents dead ends and ensures continuity in decision-making.
+
+### 7. Visual Emphasis on Risk
+
+Risk levels are encoded with color, charts, and KPIs (e.g., Risk Distribution donut, Collision Probability charts), making high-risk events impossible to miss.
+
+### 8. Business Insight Integration
+
+Added Operational Cost Impact and Fuel Remaining indicators to bridge the gap between technical maneuvers and executive decision-making.
+
+## Outcome
+
+The final design delivers a persona-aligned, problem-solving platform.
+
+- **Operators** gain rapid situational awareness with clear KPIs, risk alerts, and direct actions like Send to Maneuver Design. This reduces cognitive overload and speeds up response in critical situations.
+- **Analysts** can filter, sort, and validate conjunctions, explore orbit visualizations, and compare alternative maneuvers. The workflow supports deep technical review without overwhelming others.
+- **Agency Representatives** get high-level insights through risk distribution, cost impact, and post-maneuver validation. The platform translates technical maneuvers into business-relevant decisions.
+
+By integrating tiered information flow, modular widgets, and dual workflow support, the system goes beyond aesthetics. It ensures quick data-to-decision turnaround and builds trust across all levels of the mission team.
+
+## Takeaways
+
+This project was a completely new challenge for me. At the start, I had no prior exposure to space-tech or satellite monitoring systems. To bridge this gap, I studied how these systems work, researched industry platforms like LeoLabs and Ansys STK, and analyzed their strengths and weaknesses.
+
+Through this process, I learned how to handle critical, high-stakes data and design interfaces that balance technical depth with quick, confident actions. The requirement to let users run Collision Screening and Maneuver Design independently pushed me to create a flexible flow that still felt smooth and intuitive.
+
+The biggest takeaway was how structured design thinking can turn unfamiliar, complex domains into clear, user-friendly workflows. It showed me that good UX is not about knowing the industry beforehand - it's about research, empathy, and problem-solving.
+
+> “Good UX is not about knowing the industry beforehand - it’s about research, empathy, and problem-solving.”

@@ -31,7 +31,7 @@ export const projects: Project[] = [
       "An orbital decision system: re-entry prediction, visualisation and the data infrastructure behind it.",
     period: "2026 - Present",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798303053/Screenshot_2026-08-08_193641_lhsbft.png",
     draft: true,
     githubUrl: "https://github.com/Piyushverma-tech/drakon",
     liveUrl: "https://d3ek2lczi7hsuh.cloudfront.net/",
@@ -43,10 +43,10 @@ export const projects: Project[] = [
     outcome: "Multi-tenant B2B SaaS for sales data & team management",
     period: "2025-2026",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1747671757/Mockup_Ribbon_10_1_wfbbzy.png",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1746034249/Portfolio/pfwd5nr9cxgahxpwzdpj.png",
     draft: true,
-    githubUrl: "https://github.com/Piyushverma-tech/salex",
-    liveUrl: "https://salex.example.com/",
+    githubUrl: "https://github.com/Piyushverma-tech/sales-management-app",
+    liveUrl: "https://salex-deals.vercel.app/",
   },
   {
     slug: "codebin",
@@ -57,6 +57,8 @@ export const projects: Project[] = [
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1746034309/Portfolio/jppxrchyxo3p8zgxmb4v.png",
     draft: true,
+    githubUrl: "https://github.com/Piyushverma-tech/codebin",
+    liveUrl: "https://codebin-alpha.vercel.app/",
   },
   // {
   //   slug: "iWitness",
@@ -72,32 +74,40 @@ export const projects: Project[] = [
   // Design (home shows 3). DRAKON first.
   {
     slug: "drakon-design",
+    prototypeUrl:
+      "https://www.figma.com/design/KCR1ef8XCh4QtScCj8aU8o/DRAKON-01A?node-id=0-1&t=fiaQWqt62TANRtoh-1",
     discipline: "design",
     title: "DRAKON",
     outcome: "The UX case study and full Figma work behind the DRAKON interface.",
     period: "2026",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798303185/Desktop_-_1_2_sdfshj.png",
     draft: true,
   },
   {
-    slug: "design-project-2",
+    slug: "servease-design",
+    prototypeUrl:
+      "https://www.figma.com/design/XGmaUCjyyklBUF6JLkwR4y/ServEase?node-id=134-254&t=JEkqjYZiDf1wR5yE-1",
     discipline: "design",
-    title: "Design project 2",
-    outcome: "One-line outcome goes here.",
-    period: "Draft",
+    title: "ServEase",
+    outcome:
+      "Connecting local professionals with customers through seamless experiences.",
+    period: "2025",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798314053/Desktop_-_22_adbymi.png",
     draft: true,
   },
   {
-    slug: "design-project-3",
+    slug: "recipick-design",
+    prototypeUrl:
+      "https://www.figma.com/design/vRw65wD0ecZrSRIAvBT30d/ReciPick?node-id=50-521&t=zRtKTjJBREa4XctV-1",
     discipline: "design",
-    title: "Design project 3",
-    outcome: "One-line outcome goes here.",
-    period: "Draft",
+    title: "Recipick",
+    outcome:
+      "Empowering food lovers to discover, cook, and share with an engaging community-driven recipe app.",
+    period: "2025",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1771090178/SAVE_20251225_151000_ux6av4.jpg",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798369411/Frame_49_2_am8md4.png",
     draft: true,
   },
 ];

@@ -72,7 +72,7 @@ export async function CaseStudyPage({
         </header>
         <div className="flex flex-wrap gap-4">
           {discipline === "design" ? (
-            <CaseStudyAction href={project.prototypeUrl} label="View Prototype" />
+            <CaseStudyAction href={project.prototypeUrl} label="View Full Prototype" />
           ) : (
             <>
               <CaseStudyAction href={project.githubUrl} label="View source code" />

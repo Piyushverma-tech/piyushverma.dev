@@ -7,7 +7,7 @@ export const metadata = buildMetadata({ title: "About", path: "/about", noindex:
 export default function AboutPage() {
   return (
     <Container className="py-24 sm:py-32">
-      <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">About</h1>
+      <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-3xl">About Me</h1>
       <p className="text-fg-muted mt-6 max-w-[34rem] text-lg">Coming soon.</p>
     </Container>
   );
