@@ -43,7 +43,7 @@ export const projects: Project[] = [
     outcome: "Multi-tenant B2B SaaS for sales data & team management",
     period: "2025-2026",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1746034249/Portfolio/pfwd5nr9cxgahxpwzdpj.png",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798460430/salex-cover-1920x1200_yytit4.webp",
     draft: true,
     githubUrl: "https://github.com/Piyushverma-tech/sales-management-app",
     liveUrl: "https://salex-deals.vercel.app/",

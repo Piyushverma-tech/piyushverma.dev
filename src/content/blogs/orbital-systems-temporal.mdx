@@ -1,0 +1,117 @@
+Most software systems are built around state. Orbital systems are built around evolution. That distinction sounds abstract until you spend several months trying to build tools for satellite operators and keep discovering that nearly every engineering decision you thought was solved by modelling *“where things are”* was actually wrong because you forgot to model *“when.”*
+
+The naive version of orbital software isn't hard to build: pull TLE data, compute positions, render a globe. You have a real-time visualisation. Operators can see their assets. Ship it.
+
+> The naive version breaks quickly.
+
+## The Misconception
+
+In a CRM, a customer record *exists*. It contains a name, status, renewal date, and other facts you write down and occasionally change. The record sits there between interactions. State dominates; time is just a timestamp column.
+
+Orbital systems don't work like that. Position changes continuously. Velocity changes continuously. Orbital geometry changes continuously. Uncertainty grows continuously. There is no “current state” that stays valid long enough to be useful for decisions. You compute a satellite's position, and by the time you've rendered it on screen, it's already somewhere slightly different.
+
+> The physics doesn't care about your data model.
+
+What actually exists in an orbital system is a set of *trajectories*: time-parameterised functions `r(t)` and `v(t)` that describe where objects are for every possible `t`. The “state” stored in a TLE is just a compact encoding of a trajectory from which positions at any epoch can be re-derived. What you render at `T=0` is one instantiation. `T+24h` is another. Neither is more “real” than the other.
+
+This matters because the decisions operators need to make are almost never about *now*.
+
+## The Problem With Snapshots
+
+Conjunction screening asks: will two objects come within dangerous proximity? Not *are they close now* but *will they be, and when?* Time of Closest Approach might be 18 hours away. A planned manoeuvre burn needs to account for whether moving the satellite away from that conjunction creates a new one with a different object. Launch windows depend on orbital geometry at insertion time. Re-entry prediction is, by definition, a statement about the future.
+
+**Current position is largely irrelevant to all of these.**
+
+When I built re-entry risk screening for DRAKON, I ran straight into this. `BSTAR` (a drag coefficient encoded in TLEs) tells you how quickly an object is currently losing altitude. From that, you compute a decay rate. From the decay rate, you estimate a lifetime. The entire output is a future statement derived from a current measurement. The “state” is simply a compressed representation of a trajectory.
+
+Collision density has the same problem. A voxel-based density map shows where objects cluster *right now*. But operational density is about encounter frequency over time: how often trajectories pass through the same region. Static crowding and dynamic encounter probability can diverge significantly. A busy corridor in terms of current positions can have low actual encounter risk if all the objects share similar orbits and move in the same direction. The snapshot misleads.
+
+> “Time of closest approach” is how the entire profession of space traffic management is organised. The snapshot is where you start. It is not where you stop.
+
+## Time Is a First-Class Variable
+
+There's a difference between treating time as a parameter and treating it as a first-class object.
+
+### Time as a parameter
+
+Time is an input you plug in. `getPosition(satellite, t)`. You pick a `t`, you get a position. Everything else in the codebase is still built around spatial concepts.
+
+### Time as first-class
+
+Your data structures, query patterns, state management, and rendering pipeline all carry temporal semantics. A satellite isn't a point in space; it's a trajectory. A conjunction risk isn't a distance; it's a distance plus a covariance ellipsoid plus remaining decision time before the manoeuvre window closes.
+
+When you make that shift, a lot of previously puzzling engineering problems start making sense.
+
+## The Hidden Engineering Problems
+
+Building DRAKON's simulation mode, where users can scrub forward to `T+72h` and see the projected state of the entire orbital environment, looked like an additive feature. Add an offset, re-propagate, render. It turned out to be architecturally invasive in ways I didn't anticipate.
+
+### 1. Temporal consistency
+
+When propagating 20,000+ satellites, every object must be evaluated at the same epoch. A 500ms spread across the batch creates positions that are inconsistent with each other. In LEO, satellites move at roughly `7.8 km/s`, so half a second is nearly `4 km` of position error. The entire batch has to be stamped with the same target epoch before propagation starts.
+
+### 2. Stale state propagating upward
+
+A satellite selected in simulation mode at `T+24h` cannot use `T+0` metadata for its detail panel. Ground track rendering has to use the simulated epoch as its reference, not wall clock time. Collision density computation has to use projected positions. Nearly every feature that touched satellite data had to become epoch-aware. That wasn't a scope addition. It was a consequence of the architecture not treating time as first-class from the start.
+
+### 3. Ground tracks aren't geometry
+
+They *look* like geometry, just paths drawn on a map. But the past portion is a historical record and the future portion is a prediction. Both are functions of time encoded spatially. When the simulation offset changes, the entire track has to be regenerated because what counts as “past” and “future” shifts relative to the new reference epoch. Getting that wrong produces tracks that show future positions in past-track styling, which is subtly broken in ways that are hard to debug.
+
+### 4. Density as encounter probability, not crowding
+
+The first version counted satellite density in grid cells: a purely spatial aggregation. Two Starlink satellites in the same cell, moving in the same direction at nearly identical velocities, showed up as high density even though their actual encounter probability was essentially zero. The fix was filtering on relative velocity, not just proximity. That required introducing time derivatives into what had started as a purely spatial computation.
+
+## Why Uncertainty Is Also Temporal
+
+Most people initially frame orbital uncertainty as a spatial problem: the position is uncertain by some radius, the covariance ellipsoid has some shape. You visualise it as a sphere around the current location and move on.
+
+That framing misses something important. Prediction uncertainty *grows with time*. A conjunction 6 hours out has tighter position bounds than one 48 hours out. The covariance matrix propagates forward using the same orbital mechanics as the state. As the prediction horizon extends, it expands, often anisotropically.
+
+**collision-risk.txt**
+
+```text
+// same separation, very different risk
+Sat-A vs Sat-B | sep: 200 km | TCA: T+48h
+→ covariance ellipsoids overlap significantly
+Sat-C vs Sat-D | sep: 50 km  | TCA: T+6h
+→ covariance ellipsoids barely overlap
+```
+
+> Risk is a function of time in at least two ways: the physical geometry changes, and confidence in that geometry changes. Systems that display “P(collision) = 0.0003” are collapsing a time-varying quantity into a single number. That destroys information operators need.
+
+What they actually need to know: how does the risk estimate evolve as TCA approaches? Are new TLE updates shifting it up or down? If they wait 12 hours for better tracking data, does that help, or does the manoeuvre window close? Those are all temporal questions, and a system that answers only the static version of each is only partly useful.
+
+## Human Decision-Making Is Temporal Too
+
+Operators don't just care about what the risk is. They care about how long they have.
+
+| | Act now | Watch and wait |
+| --- | --- | --- |
+| P(collision) | 1 / 50,000 | 1 / 800 |
+| TCA | T+9h | T+54h |
+| Manoeuvre prep | 6h | 6h |
+| Last burn window | T+3h | T+48h |
+| Verdict | 3h to decide. Low probability, no time. | 48h to decide. Higher risk, but time to get better data. |
+
+The lower-probability event demands immediate action. The higher-probability one can wait. A system that ranks by P(collision) alone and ignores decision time will consistently surface the wrong priority.
+
+This is where orbital software gets genuinely hard to design well: not at the physics layer, but at the information design layer. Operators are making irreversible decisions under time pressure, with uncertain data, about events that haven't happened yet. The software needs to communicate not just state, but the *trajectory of state*: how estimates evolve, when windows close, what happens if you wait.
+
+> Building that kind of interface requires thinking temporally at the product level, not just the computation level.
+
+## Lessons From Building DRAKON
+
+The simulation mode taught me the most. I started building it as an overlay: keep the existing architecture, add a time offset, show projected positions. That lasted about two days before the problems compounded: selected satellite metadata didn't update with the simulated epoch, ground tracks were computing relative to wall clock time instead of the offset, the density map was showing current positions while the globe was showing future ones.
+
+The real fix wasn't patching each component. It was threading epoch as an explicit, first-class value through the state management layer. Everything that reads satellite data needs to know what “now” means in the current session, whether it's wall clock time or `T+offset`. Once that was in Redux as a single source of truth, the individual component fixes became straightforward.
+
+> Static snapshots break faster than you expect. Features that seem complete against static data reveal time-related assumptions the moment simulation is turned on. If you're building orbital tooling, **test every feature at `T=0` and at `T+24h` before calling it done.** You'll find things.
+
+## What This Actually Means
+
+The hard part of orbital software is rarely the propagation math. SGP4 is well documented, portable, and there are good libraries for it. The hard part is building systems where every layer of the stack, from the data model and state management to rendering and the interface, understands that the thing it's operating on is a *trajectory*, not a point.
+
+If you treat time as a parameter you pass to an existing spatial system, you'll keep running into walls: stale metadata, inconsistent positions, ground tracks that drift, risk numbers that don't mean what they seem to. If you treat time as a first-class variable from the beginning, a lot of those problems either don't appear or become manageable.
+
+> Space is dynamic by default. The software either reflects that, or it lies.

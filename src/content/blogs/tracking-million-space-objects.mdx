@@ -1,0 +1,99 @@
+Tracking 30,000 objects and tracking 1 million objects are not the same problem at different scales. They are different problems entirely.
+
+Most orbital tracking systems today are built around catalogs in the tens of thousands, roughly matching what ground-based radar and optical networks could resolve, and what existing software architectures could hold in memory and reason about pairwise. But that ceiling is moving. Improved sensor networks, commercial SSA constellations, and debris growth from collisions and anti-satellite tests are pushing catalogs toward the hundreds of thousands, with a million-object regime no longer theoretical.
+
+> The physics of orbital mechanics does not change at that scale. The software does.
+
+## The problem starts with counting pairs, not objects
+
+Conjunction screening, asking “which objects might come close to which other objects” is at its core a pairwise problem. Compare every object to every other object, check the distance, flag the close ones.
+
+At 30,000 objects, that's roughly 450 million pairs. Expensive, but tractable with a nightly batch job.
+
+At 1 million objects, that's roughly 500 billion pairs. Run that same brute-force comparison and you're no longer talking about compute time in minutes. You're talking about a regime where the screening run takes longer than the orbital period of the objects it's screening. The algorithm doesn't just get slower. It stops being a real-time, or even a near-real-time, system.
+
+> This is `O(N²)` complexity, and it is the single fact that reshapes every downstream design decision in a large-scale tracking system. You cannot brute-force your way to a million-object catalog. Everything below is, in one way or another, an answer to that constraint.
+
+## Spatial indexing: stop asking every object about every other object
+
+The standard fix for `O(N²)` is to stop comparing objects that have no chance of being close to each other. That requires knowing, cheaply, which objects occupy which regions of space before doing any expensive distance math.
+
+This is where spatial indexing (octrees, k-d trees, grid-based binning, R-trees) earns its keep. The idea is uniform across all of them: partition space into cells or regions, bucket objects into those regions, and only run precise conjunction checks between objects that share a region or sit in adjacent ones. Done well, this turns 500 billion candidate pairs into a screening problem an order of magnitude smaller, or more.
+
+Orbital space complicates the standard version of this problem in one important way: nothing sits still. A k-d tree built for a static point cloud assumes the points don't move between queries. Orbital objects move at kilometers per second. A spatial index that's accurate at epoch is stale within seconds. That means the index itself has to be rebuilt or incrementally updated on a cadence fast enough to stay useful, and rebuilding a spatial index for a million moving objects, over and over, is its own performance problem layered on top of the one it's solving.
+
+Grid-based approaches, binning space into fixed cells, typically in an orbital-shell-aware frame rather than raw Cartesian ECI, often outperform tree structures in highly dynamic orbital catalogs, because rebuilding a grid is closer to `O(N)` than the `O(N log N)` rebalancing cost of a tree.
+
+## Temporal indexing: the part everyone underestimates
+
+Spatial proximity alone doesn't tell you if two objects will collide. Two objects can occupy the same region of space and never be in danger, because they pass through it at different times. Conjunction risk is a joint condition over space and time, and most of the hard engineering lives in the “and time” half of that sentence.
+
+This means the index isn't just answering “who's near whom right now.” It's answering “who's near whom, at any point, within this future window,” which turns a spatial query into a spatiotemporal one. In practice, this means maintaining time-windowed indices alongside spatial ones: interval trees or time-binned structures that let you ask “which objects have a predicted position in this region during this time slice” without re-propagating and re-checking every object for every slice.
+
+The subtlety is that the temporal resolution you need isn't fixed. A close pass between two objects in a stable, well-characterized orbit might only need coarse time sampling. A high-relative-velocity encounter in a congested shell might need sub-second resolution to avoid missing the actual closest approach between sample points. A fixed time step is either wasteful for the easy cases or dangerously coarse for the hard ones, so a real system has to vary temporal resolution based on relative geometry, which means the temporal index has to support variable-resolution queries, not uniform ones.
+
+## Propagation windows: you cannot afford to be precise about everything
+
+Every object's future position comes from propagation: projecting its orbit forward in time using models like `SGP4/SDP4` for quick screening, or higher-fidelity numerical integrators for precision work. High-fidelity propagation is accurate. It is also expensive, and running it continuously for a million objects, indefinitely into the future, is not a computational budget any system has.
+
+The answer is tiered propagation, structured around windows rather than a single continuous simulation. A coarse, cheap propagation model screens the entire catalog over a wide time window to identify candidate close approaches. Only the objects that survive that first filter, a small fraction of the catalog, get promoted to expensive, high-fidelity propagation over a narrower window around the predicted approach time.
+
+> This is the same coarse-to-fine pattern that shows up in spatial indexing, applied to time: cheap and wide first, expensive and narrow second.
+
+Get the window size wrong in either direction and the system fails in different ways. Too wide, and you're running expensive propagation on far more objects than necessary. Too narrow, and you miss encounters that fall outside your screening horizon, so the system reports a clean catalog because it never looked far enough ahead to see the risk.
+
+## Memory layout: the bottleneck nobody notices until it's the whole problem
+
+At 30,000 objects, memory layout is an afterthought. At 1 million, it's frequently the actual bottleneck, not the propagation math, not the distance calculations, but how the bytes are arranged in memory.
+
+The default way to represent an object, a struct bundling position, velocity, epoch, covariance, and metadata together, is convenient to write but hostile to performance at scale. This array-of-structures (`AoS`) layout means that a bulk operation over just the position vectors of a million objects still drags the rest of each struct through the cache, wasting bandwidth on data the operation doesn't need.
+
+Structure-of-arrays (`SoA`) layout, separate contiguous arrays for x, y, z, vx, vy, vz, and so on, fixes this by keeping the data you actually operate on packed together in memory. For bulk operations like propagating a million objects' positions forward, or computing a million pairwise distances, this isn't a minor optimization. It's frequently the difference between an operation that's cache-bound and one that's compute-bound, which at this scale can mean a multiple-times difference in throughput before a single algorithmic change is made.
+
+This matters more, not less, as compute gets thrown at the problem, because the next lever, GPU acceleration, only pays off if the memory layout feeding it is already right.
+
+## GPU vs CPU: parallelism helps exactly where the workload is uniform
+
+Not every part of a tracking pipeline benefits equally from GPU acceleration, and treating “put it on the GPU” as a universal answer is a common and expensive mistake.
+
+Bulk propagation and pairwise distance calculation are close to ideal GPU workloads: the same operation, applied independently to millions of data points, with minimal branching. This is exactly the kind of embarrassingly parallel work GPUs are built for, and moving it off the CPU can produce order-of-magnitude speedups.
+
+Spatial index traversal and conjunction logic are a different story. Traversing a tree, deciding which branch to follow based on data-dependent conditions, handling irregular candidate sets that vary wildly in size from object to object: this is branch-heavy, irregular-access work, and GPUs are comparatively bad at it. Forcing tree traversal onto a GPU often means fighting the hardware's architecture more than benefiting from it, and the overhead of transferring irregular data structures between host and device memory can erase any parallelism gains.
+
+The practical solution is a hybrid pipeline: CPU handles spatial indexing, temporal windowing, and the branching logic of screening; GPU handles the bulk numerical work (propagation, distance computation, covariance transformation) once the CPU side has already narrowed the problem down. Getting the boundary between those two right, and minimizing the data transfer across it, matters more than which processor is theoretically faster at either task in isolation.
+
+> Even after optimizing algorithms, memory layout, and hardware acceleration, another limit eventually appears: a single machine is no longer enough.
+
+## A shift from algorithmic scaling to systems scaling
+
+Everything so far assumes a single machine, with a single memory space, doing the indexing and the math. At 1 million objects, with propagation, indexing, and screening all running concurrently, that assumption eventually breaks. The working set doesn't fit comfortably in one machine's memory and compute budget at the update rates operations actually require.
+
+## Partitioning and distributed execution: one machine stops being enough
+
+The fix looks like the spatial partitioning described earlier, but one level up: split the catalog across machines, typically along the same spatial or orbital-shell boundaries used for indexing, so each node owns a region of space rather than an arbitrary slice of the catalog. That keeps most conjunction checks local to a node, since most close approaches happen between objects in similar orbital regimes.
+
+The catch is the boundary. Objects near the edge of one node's partition can still conjunct with objects just across the line in a neighboring node's partition, and a naive split will miss those pairs entirely. The standard fix is a halo region: overlapping each partition slightly into its neighbors so boundary objects get checked on both sides. That overlap costs memory and cross-node network traffic, and sizing it is a real trade-off. Too small and you miss legitimate conjunctions at partition edges. Too large and you're duplicating work across the whole cluster.
+
+> Distributed execution isn't just about splitting the workload. It's about splitting it without losing interactions that cross machine boundaries.
+
+## Fault tolerance: something is always failing
+
+At cluster scale, a node dying mid-run isn't an edge case. It's a scheduling assumption. With enough machines running long enough, node failures, network partitions, and slow stragglers happen on a normal operating cadence, not as rare incidents.
+
+A system built like a single batch job, one that either completes cleanly or fails and restarts from scratch, doesn't survive that environment.
+
+The failure of one partition shouldn't take down the screening run for the rest of the catalog, and a restart shouldn't mean re-propagating a million objects from the beginning. That pushes the design toward checkpointing propagated state at intervals fine enough to resume cheaply, and toward partition-level fault isolation, where one node's failure degrades coverage in a single region temporarily rather than halting the entire pipeline.
+
+## Streaming updates: the catalog is never actually finished
+
+Everything I described so far can sound like a batch process: propagate, index, screen, repeat on a schedule. In practice, the inputs never stop moving. New observations arrive continuously. Orbit determinations get refined. Objects maneuver. Debris events add hundreds of new tracked pieces without warning.
+
+A system that only updates on a fixed batch cycle is, by construction, working from a catalog that's already stale by the time the results are usable. The alternative is treating updates as a stream rather than a periodic reload: when a new observation arrives, only that object's index entry and propagated trajectory need updating, not the entire catalog. That keeps the spatial and temporal indices described earlier as living structures that absorb small, constant updates, rather than static snapshots rebuilt from zero on every cycle. It's the same coarse-to-fine instinct from propagation windows, applied to data ingestion: update what changed, leave the rest alone.
+
+## Scale doesn't just make the problem bigger. It changes what the problem is.
+
+None of this changes the underlying physics of orbital mechanics. A conjunction at 1 million objects is governed by the same dynamics as a conjunction at 30,000. What changes is whether a system can find that conjunction in time for it to matter, on hardware that will partially fail while it's looking, fed by data that never stops arriving.
+
+That's the part of space situational awareness that doesn't show up in a mission brief: the quiet architecture of indices, windows, partitions, and memory layouts that determines whether “we're tracking a million objects” means a real operational capability, or a batch job that finishes after the encounter it was supposed to predict.
+
+> The hardest problems in space traffic are increasingly software problems. Orbital mechanics was mostly solved decades ago. The question now is whether the systems built on top of it can keep up with how much space there now is to watch.
