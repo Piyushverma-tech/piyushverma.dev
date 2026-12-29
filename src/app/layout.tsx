@@ -40,7 +40,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${spaceMono.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${spaceGrotesk.variable} ${spaceMono.variable}`}
+    >
       <body id="top" className="flex min-h-dvh flex-col">
         <SkipLink />
         <Header />

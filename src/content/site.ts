@@ -44,34 +44,34 @@ export const site = {
   nav: [
     { label: "Work", href: "/#work" },
     { label: "About", href: "/about" },
-    { label: "Contact", href: "/#contact" },
     { label: "Blogs", href: "/blogs" },
+    { label: "Contact", href: "/#contact" },
     { label: "Resume", href: "/resume.pdf", external: true },
   ] satisfies NavItem[],
 
   // TODO(owner): rewrite the contact and work-with-me copy
   contact: {
-    heading: "Let's build something that ships.",
-    body: "Tell me what you're trying to build. I take on freelance projects and I'm open to full-time roles at product-driven teams.",
+    heading: "A signal is all it takes.",
+    body: "Send over a messy problem, a half-formed idea, or an opportunity on your radar. Let's give it a trajectory.",
   },
   workWithMe: {
     heading: "Work with me",
     offers: [
       {
-        title: "Build a product end to end",
-        body: "From problem framing and UX to a production-ready web app.",
+        title: "Build products end-to-end",
+        body: "Taking ideas from early sketches to production-ready software.",
       },
       {
-        title: "Frontend and interface engineering",
-        body: "Fast, accessible interfaces for complex, data-heavy products.",
+        title: "Engineer data-heavy interfaces",
+        body: "Fast, accessible interfaces for real-time and complex systems.",
       },
       {
         title: "Design and prototype",
-        body: "User research, Figma systems and developer-ready handoff.",
+        body: "Interactive prototypes and UI systems built with code in mind.",
       },
       {
         title: "Join your team",
-        body: "Product engineer for startups building in AI, space and climate.",
+        body: "Product engineering for teams solving hard technical problems.",
       },
     ],
   },

@@ -1,6 +1,5 @@
 // Project registry. Array order = display order on the home page.
 // `draft: true` => the case study page is noindex and excluded from the sitemap.
-// TODO(owner): replace placeholder titles, outcomes, periods and covers.
 
 export type Discipline = "development" | "design";
 
@@ -10,7 +9,6 @@ export type Project = {
   title: string;
   /** One line, outcome-led. */
   outcome: string;
-  /** Shown in the chip, e.g. "2026". */
   period: string;
   cover: string;
   draft: boolean;
@@ -22,7 +20,7 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-  // Development (home shows 4). DRAKON first.
+  // Development.
   {
     slug: "drakon",
     discipline: "development",
@@ -55,7 +53,7 @@ export const projects: Project[] = [
     outcome: "AI-powered developer productivity tool",
     period: "2025",
     cover:
-      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1746034309/Portfolio/jppxrchyxo3p8zgxmb4v.png",
+      "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798539400/codebin-cover-dark_axsle5.png",
     draft: true,
     githubUrl: "https://github.com/Piyushverma-tech/codebin",
     liveUrl: "https://codebin-alpha.vercel.app/",
@@ -71,7 +69,7 @@ export const projects: Project[] = [
   //   draft: true,
   // },
 
-  // Design (home shows 3). DRAKON first.
+  // Design.
   {
     slug: "drakon-design",
     prototypeUrl:

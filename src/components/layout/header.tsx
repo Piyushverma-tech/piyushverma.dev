@@ -9,16 +9,16 @@ import { cn } from "@/lib/cn";
 import { site, type NavItem } from "@/content/site";
 
 const linkClass =
-  "inline-flex items-center gap-1 text-sm sm:text-base text-fg-muted transition-colors hover:text-fg aria-[current=page]:text-fg";
+  "inline-flex items-center gap-1 text-sm sm:text-base text-fg-muted transition-colors hover:text-fg aria-[current=page]:text-fg aria-[current=location]:text-fg";
 
 function NavLink({
   item,
-  pathname,
+  current,
   onNavigate,
   className,
 }: {
   item: NavItem;
-  pathname: string;
+  current?: "page" | "location";
   onNavigate?: () => void;
   className?: string;
 }) {
@@ -37,11 +37,10 @@ function NavLink({
       </a>
     );
   }
-  const current = !item.href.startsWith("/#") && pathname.startsWith(item.href);
   return (
     <Link
       href={item.href}
-      aria-current={current ? "page" : undefined}
+      aria-current={current}
       onClick={onNavigate}
       className={cn(linkClass, className)}
     >
@@ -50,9 +49,53 @@ function NavLink({
   );
 }
 
+const homeSections = [
+  { id: "work", href: "/#work" },
+  { id: "writing", href: "/blogs" },
+  { id: "contact", href: "/#contact" },
+];
+
+function useHomeSection(pathname: string) {
+  const [active, setActive] = useState<string>();
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    function update() {
+      const marker = Math.max(160, window.innerHeight * 0.35);
+      const atBottom =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      const section = homeSections.findLast(({ id }) => {
+        const element = document.getElementById(id);
+        return element && element.getBoundingClientRect().top <= marker;
+      });
+      setActive(atBottom ? "/#contact" : section?.href);
+    }
+
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  return active;
+}
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const section = useHomeSection(pathname);
+
+  function currentLink(href: string) {
+    if (pathname === "/") return section === href ? "location" : undefined;
+    if (pathname.startsWith("/work/") && href === "/#work") return "location";
+    if (pathname === href || pathname.startsWith(href + "/")) return "page";
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +108,7 @@ export function Header() {
     <header className="border-line bg-bg/80 sticky top-0 z-40 border-b backdrop-blur-md">
       <Container className="flex h-14 items-center justify-between">
         <Link
-          href="/"
+          href="/#top"
           className="flex items-baseline gap-3 font-semibold"
           onClick={() => setOpen(false)}
         >
@@ -77,7 +120,7 @@ export function Header() {
 
         <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
           {site.nav.map((item) => (
-            <NavLink key={item.label} item={item} pathname={pathname} />
+            <NavLink key={item.label} item={item} current={currentLink(item.href)} />
           ))}
         </nav>
 
@@ -101,14 +144,14 @@ export function Header() {
         <nav
           id="mobile-nav"
           aria-label="Primary"
-          className="border-line bg-bg border-t md:hidden"
+          className="border-line bg-bg absolute inset-x-0 top-full border-y md:hidden"
         >
           <Container className="flex flex-col py-2">
             {site.nav.map((item) => (
               <NavLink
                 key={item.label}
                 item={item}
-                pathname={pathname}
+                current={currentLink(item.href)}
                 onNavigate={() => setOpen(false)}
                 className="h-12 text-base"
               />

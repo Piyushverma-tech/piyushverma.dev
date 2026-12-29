@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const published = projects.filter((p) => !p.draft);
   return [
     { url: absoluteUrl("/") },
+    { url: absoluteUrl("/about") },
     { url: absoluteUrl("/blogs") },
     ...blogs.map((post) => ({ url: absoluteUrl(blogPath(post)) })),
     ...published.map((p) => ({

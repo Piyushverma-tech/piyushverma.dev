@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { ProfileLinks } from "@/components/layout/profile-links";
 import { Container } from "@/components/layout/container";
 import { CopyEmailButton } from "@/components/home/copy-email-button";
 import { buttonVariants } from "@/components/ui/button";
@@ -6,16 +7,13 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { cn } from "@/lib/cn";
 import { site } from "@/content/site";
 
-const linkClass =
-  "inline-flex items-center gap-1 text-fg-muted underline decoration-line underline-offset-4 transition-colors hover:text-fg hover:decoration-fg-muted";
-
 export function Contact() {
   const { contact, workWithMe } = site;
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-20 py-24 sm:py-32"
+      className="scroll-mt-20 py-24"
     >
       <Container>
         <SectionLabel id="contact-heading">Contact</SectionLabel>
@@ -52,38 +50,7 @@ export function Contact() {
               </a>
             </div>
 
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              <li>
-                <a
-                  href={site.socials.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  GitHub<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={site.socials.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  LinkedIn<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={site.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  Resume<span className="sr-only"> (PDF, opens in a new tab)</span>
-                </a>
-              </li>
-            </ul>
+            <ProfileLinks className="mt-10" />
           </div>
 
           <div>
