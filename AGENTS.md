@@ -81,7 +81,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Nav (left → right):** `Piyush Verma · Product Engineer` | `Work · About · Contact · Blogs · Resume`. Work and Contact are home-page anchors (`/#work`, `/#contact`). Resume opens the PDF in a new tab. Mobile: menu button.
 - **Hero:** two-tone H1, one-sentence intro, CTAs "View work" and "Copy email". The Earth scene sits behind; the planet's dark body is under the text on the left.
 - **Selected work:** section label + hairline + minimal **segmented toggle on the right** (Development | Design). Both lists are in the HTML (inactive one `hidden`), so nothing is lost for crawlers or no-JS. ARIA tabs pattern with arrow-key support. Rows: monogram icon, title, period chip, one-line outcome, "Read case study →", cover.
-- **Contact:** heading, short line, **Copy email** + **Book a call** (calendar link), GitHub / LinkedIn / Resume links, and a **Work with me** list (4 engagement types).
+- **Contact:** heading, short line, **Copy email** + **Book a call** (15-minute Cal.com modal with a direct booking link as fallback), GitHub / LinkedIn / Resume links, and a **Work with me** list (4 engagement types).
 - **Case-study template (all 7 projects, same headings):** The problem · My role · The approach · The implementation · The result · Architecture · Decisions · Trade-offs. Preceded by title, one-line outcome, meta bar (role, timeframe, stack, links). `drakon-design` additionally embeds the Figma work and the migrated UX case study.
 - **Project registry:** `src/content/projects.ts`, order = display order. Entries with `draft: true` are `noindex` and excluded from the sitemap until the case study is written.
 
@@ -155,7 +155,7 @@ The background is `EarthBlaze` (`src/components/hero/earth/`), a cloud-free Eart
 
 - **Budgets** (mobile, throttled 4G, 4× CPU): LCP ≤ 1.5s · CLS ≤ 0.02 · INP ≤ 150ms · Lighthouse Performance ≥ 95; Accessibility / SEO / Best Practices 100.
 - First-load JS (modern browsers, excluding the `noModule` polyfill chunk): the React 19 + Next 16 floor is ~115 KB gz (react-dom ≈70, Next client ≈45), so the 90 KB budget I first wrote was unrealistic. **Measured after Phase 1: ≈148 KB gz** (app code ≈33). **After Phase 2: still ≈148 KB** (the field adds a separate lazy engine chunk of **6.8 KB gz**, loaded after idle; CSS 6.9 KB). **Budget: ≤ 160 KB gz, ratchet only, never regress.** The async hero chunk adds ≤ 15 KB (Earth renderer: ≈ 8.6 KB gz). CSS ≤ 15 KB gz (now 7.8). Total page weight ≤ 500 KB with images. Re-measure after every phase (script: gzip each `<script src>` in `out/index.html`).
-- Server Components first; client components only where needed (`Header`, `WorkSwitcher`, `CopyEmailButton`, hero scene). `LazyMotion` + `domAnimation`; no layout animations; `content-visibility: auto` below the fold; no third-party scripts except analytics (loaded after interaction/idle). Fonts: Geist, latin subset, `display: swap`, two families max.
+- Server Components first; client components only where needed (`Header`, `WorkSwitcher`, `CopyEmailButton`, hero scene). `LazyMotion` + `domAnimation`; no layout animations; `content-visibility: auto` below the fold; no third-party scripts except analytics (loaded after interaction/idle) and Cal.com (loaded on booking click). Fonts: Geist, latin subset, `display: swap`, two families max.
 - Verify with `@next/bundle-analyzer` on demand and a throttled Chrome Performance run of the hero scene.
 
 ---

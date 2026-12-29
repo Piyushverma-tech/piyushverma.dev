@@ -1,10 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
+import { BookCallButton } from "@/components/home/book-call-button";
 import { ProfileLinks } from "@/components/layout/profile-links";
 import { Container } from "@/components/layout/container";
 import { CopyEmailButton } from "@/components/home/copy-email-button";
-import { buttonVariants } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/section-label";
-import { cn } from "@/lib/cn";
 import { site } from "@/content/site";
 
 export function Contact() {
@@ -38,16 +36,7 @@ export function Contact() {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <CopyEmailButton email={site.email} variant="primary" />
-              <a
-                href={site.calendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "secondary" }))}
-              >
-                Book a call
-                <ArrowUpRight aria-hidden className="size-4" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              <BookCallButton calLink={site.calLink} />
             </div>
 
             <ProfileLinks className="mt-10" />

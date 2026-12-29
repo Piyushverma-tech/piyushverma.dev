@@ -10,7 +10,7 @@ type SiteConfig = {
   description: string;
   hero: { lead: string; emphasis: string; intro: string };
   email: string;
-  calendarUrl: string;
+  calLink: string;
   socials: { github: string; linkedin: string };
   resumeUrl: string;
   nav: NavItem[];
@@ -34,19 +34,24 @@ export const site = {
   },
 
   email: "contact@piyushverma.dev",
-  calendarUrl: "https://cal.com/piyushverma",
+  calLink: "piyushverma.dev/15min",
   socials: {
     github: "https://github.com/piyushverma-tech",
     linkedin: "https://www.linkedin.com/in/piyush-verma-dev",
   },
-  resumeUrl: "/resume.pdf",
+  resumeUrl:
+    "https://drive.google.com/uc?export=download&id=16gKX0nUbctmei8ikMcNqtohTqCclolUO",
 
   nav: [
     { label: "Work", href: "/#work" },
     { label: "About", href: "/about" },
     { label: "Blogs", href: "/blogs" },
     { label: "Contact", href: "/#contact" },
-    { label: "Resume", href: "/resume.pdf", external: true },
+    {
+      label: "Resume",
+      href: "https://drive.google.com/uc?export=download&id=16gKX0nUbctmei8ikMcNqtohTqCclolUO",
+      external: true,
+    },
   ] satisfies NavItem[],
 
   // TODO(owner): rewrite the contact and work-with-me copy
@@ -55,7 +60,7 @@ export const site = {
     body: "Send over a messy problem, a half-formed idea, or an opportunity on your radar. Let's give it a trajectory.",
   },
   workWithMe: {
-    heading: "Work with me",
+    heading: "Where I can help",
     offers: [
       {
         title: "Build products end-to-end",
