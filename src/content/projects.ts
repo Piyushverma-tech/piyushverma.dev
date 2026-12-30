@@ -30,7 +30,7 @@ export const projects: Project[] = [
     period: "2026 - Present",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798303053/Screenshot_2026-08-08_193641_lhsbft.png",
-    draft: true,
+    draft: false,
     githubUrl: "https://github.com/Piyushverma-tech/drakon",
     liveUrl: "https://d3ek2lczi7hsuh.cloudfront.net/",
   },
@@ -42,7 +42,7 @@ export const projects: Project[] = [
     period: "2025-2026",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798460430/salex-cover-1920x1200_yytit4.webp",
-    draft: true,
+    draft: false,
     githubUrl: "https://github.com/Piyushverma-tech/sales-management-app",
     liveUrl: "https://salex-deals.vercel.app/",
   },
@@ -54,7 +54,7 @@ export const projects: Project[] = [
     period: "2025",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798539400/codebin-cover-dark_axsle5.png",
-    draft: true,
+    draft: false,
     githubUrl: "https://github.com/Piyushverma-tech/codebin",
     liveUrl: "https://codebin-alpha.vercel.app/",
   },
@@ -80,7 +80,7 @@ export const projects: Project[] = [
     period: "2026",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798303185/Desktop_-_1_2_sdfshj.png",
-    draft: true,
+    draft: false,
   },
   {
     slug: "servease-design",
@@ -93,7 +93,7 @@ export const projects: Project[] = [
     period: "2025",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798314053/Desktop_-_22_adbymi.png",
-    draft: true,
+    draft: false,
   },
   {
     slug: "recipick-design",
@@ -106,7 +106,7 @@ export const projects: Project[] = [
     period: "2025",
     cover:
       "https://res.cloudinary.com/dsrmecb5y/image/upload/v1798369411/Frame_49_2_am8md4.png",
-    draft: true,
+    draft: false,
   },
 ];
 

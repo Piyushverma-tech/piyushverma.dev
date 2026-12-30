@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { getView, setView, subscribe } from "@/components/home/work-view";
 import { SectionLabel } from "@/components/ui/section-label";
 import { cn } from "@/lib/cn";
 
@@ -23,7 +24,7 @@ export function WorkSwitcher({
   development: ReactNode;
   design: ReactNode;
 }) {
-  const [view, setView] = useState<View>("development");
+  const view = useSyncExternalStore<View>(subscribe, getView, () => "development");
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({
     development: null,
     design: null,

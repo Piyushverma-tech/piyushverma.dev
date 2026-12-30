@@ -1,5 +1,4 @@
 // Single source for site-wide copy and links. The owner edits this file when writing the final copy.
-// Everything marked TODO(owner) is a placeholder.
 
 export type NavItem = { label: string; href: string; external?: boolean };
 
@@ -54,7 +53,6 @@ export const site = {
     },
   ] satisfies NavItem[],
 
-  // TODO(owner): rewrite the contact and work-with-me copy
   contact: {
     heading: "A signal is all it takes.",
     body: "Send over a messy problem, a half-formed idea, or an opportunity on your radar. Let's give it a trajectory.",

@@ -121,7 +121,8 @@ export function EarthBlaze({
       )}
       style={style}
     >
-      <EarthBlazeFallback visible={!ready} mirror={mirror} />
+      {/* Only fade the opaque canvas. Fading both layers exposes black midway. */}
+      <EarthBlazeFallback mirror={mirror} />
       <canvas
         ref={canvasRef}
         data-status={status}

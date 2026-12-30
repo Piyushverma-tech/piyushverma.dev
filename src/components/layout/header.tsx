@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { setView } from "@/components/home/work-view";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/cn";
 import { site, type NavItem } from "@/content/site";
@@ -59,6 +60,9 @@ function useHomeSection(pathname: string) {
   const [active, setActive] = useState<string>();
 
   useEffect(() => {
+    // Direct visits should also return to the matching Selected work tab.
+    if (pathname.startsWith("/work/design/")) setView("design");
+    if (pathname.startsWith("/work/development/")) setView("development");
     if (pathname !== "/") return;
 
     function update() {

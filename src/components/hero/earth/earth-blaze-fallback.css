@@ -1,0 +1,93 @@
+.earth-blaze-sky {
+  /* Match computeGeometry before hydration. The centre lies on the perpendicular
+     bisector of the chord from (15%, 91%) to (88%, 1.5%). */
+  --radius: max(140cqh, 100cqw);
+  --normal: atan2(73cqw, 89.5cqh);
+  --half-chord: hypot(36.5cqw, 44.75cqh);
+  /* tan(atan2(a, b)) gives a unitless ratio without CSS length division. */
+  --ratio: tan(atan2(var(--half-chord), var(--radius)));
+  --offset: calc(var(--radius) * sqrt(1 - var(--ratio) * var(--ratio)));
+  --cx: calc(51.5cqw + cos(var(--normal)) * var(--offset));
+  --cy: calc(46.25cqh + sin(var(--normal)) * var(--offset));
+
+  /* The resting light is where the left side of the circle crosses y = 0.4. */
+  --rise: calc(var(--cy) - 40cqh);
+  --slope: asin(tan(atan2(var(--rise), var(--radius))));
+  --sun-x: calc(var(--cx) - var(--radius) * cos(var(--slope)));
+
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 11% 16% at 45% 19%, #36132c, transparent),
+    radial-gradient(ellipse 17% 23% at 39% 33%, #2a172d, transparent),
+    radial-gradient(ellipse 18% 20% at 25% 42%, #0b1c30, transparent),
+    radial-gradient(ellipse 20% 21% at 5% 58%, #1c0d20, transparent),
+    radial-gradient(ellipse 15% 15% at 68% 6%, #0c2a30, transparent),
+    black;
+}
+
+.earth-blaze-sky::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  transform: skew(-17deg, 11deg);
+  background:
+    radial-gradient(1px at 23% 35%, #aacdff80, transparent) 0 0 / 139px 107px,
+    radial-gradient(1px at 61% 72%, #ffcbdf66, transparent) 0 0 / 157px 123px,
+    radial-gradient(0.8px at 11% 82%, #97baff99, transparent) 0 0 / 113px 143px,
+    radial-gradient(1.4px at 40% 50%, #d0e2ffaa, transparent) 0 0 / 317px 229px;
+}
+
+.earth-blaze-sun {
+  position: absolute;
+  left: var(--sun-x);
+  top: 40cqh;
+  width: 80cqh;
+  height: 40cqh;
+  transform: translate(-50%, -50%) rotate(calc(var(--slope) - 90deg));
+  background: radial-gradient(
+    ellipse closest-side,
+    white 0%,
+    #ffebe3 3%,
+    #ff938b 8%,
+    #eb605ca6 17%,
+    #a9335466 34%,
+    #83204726 60%,
+    transparent
+  );
+}
+
+.earth-blaze-planet {
+  position: absolute;
+  inset: 0;
+  --disc: circle var(--radius) at var(--cx) var(--cy);
+  background: radial-gradient(
+    var(--disc),
+    black calc(100% - 0.7px),
+    #293345 100%,
+    transparent calc(100% + 0.7px)
+  );
+}
+
+.earth-blaze-planet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    var(--disc),
+    transparent calc(100% - 24cqh),
+    #11151d calc(100% - 6cqh),
+    black calc(100% - 0.45cqh),
+    #52242588 calc(100% - 1px),
+    #ffe2cc 100%,
+    #e7796544 calc(100% + 1px),
+    transparent calc(100% + 0.7cqh)
+  );
+  mask-image: radial-gradient(
+    circle 70cqh at var(--sun-x) 40cqh,
+    black 10%,
+    #000a 35%,
+    #0003 65%,
+    transparent
+  );
+}
