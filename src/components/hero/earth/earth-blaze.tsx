@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { EarthBlazeFallback } from "./earth-blaze-fallback";
 import { EarthBlazeInstructions } from "./earth-blaze-instructions";
@@ -13,6 +13,7 @@ import type { EarthBlazeProps, RendererHandle, RendererStatus } from "./types";
  * until then (and without WebGL) a CSS version of the scene shows.
  */
 export function EarthBlaze({
+  visible = true,
   className,
   style,
   children,
@@ -69,10 +70,22 @@ export function EarthBlaze({
   );
   const latest = useRef(options);
 
-  // Create the renderer after first paint, when the browser is idle.
+  useLayoutEffect(() => {
+    rendererRef.current?.setVisible(visible);
+  }, [visible]);
+
+  // Keep GPU resources across fades, but release them on unmount or host changes.
+  useEffect(() => {
+    return () => {
+      rendererRef.current?.dispose();
+      rendererRef.current = null;
+    };
+  }, [pointerHostSelector]);
+
+  // A deep link may never need the renderer.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !visible || rendererRef.current) return;
     const pointerTarget =
       (pointerHostSelector ? canvas.closest<HTMLElement>(pointerHostSelector) : null) ??
       canvas;
@@ -99,10 +112,8 @@ export function EarthBlaze({
       if (typeof window.cancelIdleCallback === "function")
         window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
-      rendererRef.current?.dispose();
-      rendererRef.current = null;
     };
-  }, [pointerHostSelector]);
+  }, [pointerHostSelector, visible]);
 
   // Push changed settings into the live renderer (or remember them until it exists).
   useEffect(() => {
@@ -130,7 +141,7 @@ export function EarthBlaze({
         aria-label={label}
         aria-describedby={interactive ? instructionsId : undefined}
         // Only a tab stop once there is something to steer.
-        tabIndex={interactive && ready ? 0 : -1}
+        tabIndex={visible && interactive && ready ? 0 : -1}
         className={cn(
           "focus-visible:outline-accent absolute inset-0 block h-full w-full opacity-0 transition-opacity duration-500 focus-visible:outline-2 focus-visible:-outline-offset-4",
           ready && "opacity-100",

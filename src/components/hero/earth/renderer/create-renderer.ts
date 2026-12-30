@@ -16,7 +16,7 @@ import { createScene, uploadStars, type Scene } from "./scene";
 /** Show the scene even if the Earth map is slow, rather than hold the fallback forever. */
 const TEXTURE_WAIT_MS = 2500;
 
-const NO_RENDERER: RendererHandle = { update() {}, dispose() {} };
+const NO_RENDERER: RendererHandle = { update() {}, setVisible() {}, dispose() {} };
 
 /**
  * Owns the WebGL context and the render loop: pauses offscreen and in background tabs,
@@ -47,6 +47,8 @@ export function createRenderer({
   let scene: Scene | undefined;
   let geometry: Geometry | undefined;
   let visible = true;
+  let intersecting = true;
+  let enabled = true;
   let disposed = false;
   let drawn = false;
   let textureSettled = false;
@@ -110,6 +112,7 @@ export function createRenderer({
     listeners,
     getOptions: () => options,
     getGeometry: () => geometry,
+    isVisible: () => visible,
     isStill: still,
     requestFrame,
   });
@@ -203,18 +206,23 @@ export function createRenderer({
   listeners.on(window, "resize", resize);
 
   const resizeObserver = new ResizeObserver(resize);
+  function syncVisibility() {
+    const next = intersecting && enabled;
+    if (next === visible) return;
+    visible = next;
+    if (visible) return requestFrame();
+    stop();
+    input.rest();
+    state.charge = 0;
+    state.pulse = -1;
+    canvas.blur();
+  }
   const intersection = new IntersectionObserver((entries) => {
-    visible = entries[0]?.isIntersecting ?? false;
-    if (visible) {
-      state.last = 0;
-      requestFrame();
-    } else {
-      state.holding = false;
-      stop();
-    }
+    intersecting = entries.at(-1)?.isIntersecting ?? false;
+    syncVisibility();
   });
   resizeObserver.observe(canvas);
-  intersection.observe(canvas);
+  intersection.observe(pointerTarget);
 
   try {
     setup();
@@ -226,6 +234,10 @@ export function createRenderer({
   }
 
   return {
+    setVisible(value) {
+      enabled = value;
+      syncVisibility();
+    },
     update(next) {
       const previous = options;
       options = next;

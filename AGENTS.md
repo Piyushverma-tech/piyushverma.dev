@@ -111,6 +111,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 6. Hero Earth (centerpiece, D16)
 
+- **Home scroll (owner approved 2026-12-30):** The CSS fallback and canvas pin together after measurement and fade to the site background as Selected work approaches mid-screen. Reduced motion keeps the original unpinned still. The renderer observes the scrolling hero and stops drawing when fully faded, off-screen or in a hidden tab. Lenis is approved for Home desktop wheel inertia only, lazy-loaded and destroyed on exit. Touch, keyboard and reading routes keep native scrolling.
+
 The background is `EarthBlaze` (`src/components/hero/earth/`), a cloud-free Earth horizon under a star field with a nebula and an aurora. It replaces the particle field. The old engine, poster, `?debug=field` and `simplex-noise` are gone (history stays in git).
 
 - **Composition:** mirrored (`mirror: true` in config) so the planet sits lower-left and its dark body is under the headline; the lit limb, sun glow and nebula are on the right. At about 1024px and up all the text is on the dark side. On phones and tablets the limb passes behind the headline; the text stays readable, but the glow is behind some of it.

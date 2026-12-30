@@ -54,6 +54,7 @@ interface InputArgs {
   listeners: Listeners;
   getOptions: () => RendererOptions;
   getGeometry: () => Geometry | undefined;
+  isVisible: () => boolean;
   isStill: () => boolean;
   requestFrame: () => void;
 }
@@ -79,7 +80,8 @@ export function bindInput(args: InputArgs): InputControls {
   } = args;
   const savedTouchAction = target.style.touchAction;
 
-  const active = () => getOptions().interactive && getGeometry() !== undefined;
+  const active = () =>
+    args.isVisible() && getOptions().interactive && getGeometry() !== undefined;
   // The pointer currently pressing. While set, a canvas blur is the browser moving focus as
   // part of that same press, not the user leaving, so it must not drop the hold.
   let pressedPointer: number | null = null;
@@ -115,6 +117,9 @@ export function bindInput(args: InputArgs): InputControls {
   }
 
   function rest() {
+    if (pressedPointer !== null && target.hasPointerCapture(pressedPointer))
+      target.releasePointerCapture(pressedPointer);
+    pressedPointer = null;
     release(false);
     state.target = getGeometry()?.rest ?? 0;
     state.targetReveal = 0;
@@ -169,7 +174,7 @@ export function bindInput(args: InputArgs): InputControls {
   listeners.on<KeyboardEvent>(canvas, "keydown", (e) => {
     const geometry = getGeometry();
     const options = getOptions();
-    if (!options.interactive || !geometry || !HANDLED_KEYS.includes(e.key)) return;
+    if (!active() || !geometry || !HANDLED_KEYS.includes(e.key)) return;
     e.preventDefault();
     const direction = keyDirection(e.key, options.mirror);
     if (direction)

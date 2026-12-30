@@ -19,6 +19,8 @@ export interface Geometry {
 }
 
 export interface EarthBlazeProps {
+  /** A pinned backdrop can be fully faded while its canvas still intersects. */
+  visible?: boolean;
   className?: string;
   style?: CSSProperties;
   /** Overlaid above the canvas. Ignores the pointer unless a child opts in. */
@@ -78,6 +80,7 @@ export interface RendererOptions {
 export type RendererStatus = "pending" | "ready" | "fallback";
 
 export interface RendererHandle {
+  setVisible(visible: boolean): void;
   update(next: RendererOptions): void;
   dispose(): void;
 }

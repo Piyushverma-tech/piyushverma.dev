@@ -27,6 +27,11 @@ html {
   background: var(--color-bg);
 }
 
+/* Lenis adds and removes this class with the Home wheel controller. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-fg);
